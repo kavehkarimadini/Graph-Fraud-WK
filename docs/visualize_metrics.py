@@ -212,7 +212,7 @@ def plot_label_efficiency(metrics: pd.DataFrame, out_path: Path) -> None:
     fig, axes = plt.subplots(1, 5, figsize=(16, 3.6), sharey=True)
     palette = {
         "BWGNN": "#1a3c38",
-        "GLHN": "#2f6f68",
+        "GLHAD": "#2f6f68",
         "GraphConsis": "#c47b3a",
         "PMP": "#3a5f8c",
         "SEC-GFD": "#6b8f71",

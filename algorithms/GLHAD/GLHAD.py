@@ -1,9 +1,9 @@
 '''
-GLHN / GLHAD (Guo et al., CIKM 2024): Graph Local Homophily Network.
+GLHAD (Guo et al., CIKM 2024): Graph Local Homophily Network.
 
 Predicts node-level local homophily, then uses it to mix a low-pass
 filter (I-L) with a high-pass filter (L). Two InfoNCE paradigms resist
-feature camouflage. Port of reference/GLHN/GLHN.md without DGL.
+feature camouflage. Port of reference/GLHAD/GLHAD.md without DGL.
 '''
 from __future__ import print_function
 
@@ -121,11 +121,11 @@ def unlabeled_infonce(feat, src, dst, labels, labeled_mask, tau):
     return -torch.log((pos[keep] / tot[keep].clamp(min=1e-12)).clamp(min=1e-12)).mean()
 
 
-class GLHNLayer(nn.Module):
+class GLHADLayer(nn.Module):
     """One layer: predict homophily, mix F_L / F_H, return contrastive terms."""
 
     def __init__(self, in_dim, out_dim, tau=0.1, filter_pair='laplacian'):
-        super(GLHNLayer, self).__init__()
+        super(GLHADLayer, self).__init__()
         self.tau = tau
         self.filter_pair = filter_pair
         self.fc_c = nn.Linear(in_dim, in_dim, bias=False)
@@ -154,16 +154,16 @@ class GLHNLayer(nn.Module):
         return mixed, lk, lu
 
 
-class GLHN(nn.Module):
-    """Graph Local Homophily Network (paper name: GLHAD)."""
+class GLHAD(nn.Module):
+    """Graph Local Homophily Network (GLHAD)."""
 
     def __init__(self, in_dim, hid_dim, n_class, n_layers=2, tau=0.1,
                  filter_pair='laplacian'):
-        super(GLHN, self).__init__()
+        super(GLHAD, self).__init__()
         self.n_layers = n_layers
         dims = [in_dim] + [hid_dim] * n_layers
         self.layers = nn.ModuleList([
-            GLHNLayer(dims[i], dims[i + 1], tau=tau, filter_pair=filter_pair)
+            GLHADLayer(dims[i], dims[i + 1], tau=tau, filter_pair=filter_pair)
             for i in range(n_layers)
         ])
         self.out = nn.Linear(in_dim + hid_dim * n_layers, n_class)

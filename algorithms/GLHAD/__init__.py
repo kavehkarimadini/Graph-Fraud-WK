@@ -1,3 +1,3 @@
-from algorithms.GLHN.GLHN import GLHN
+from algorithms.GLHAD.GLHAD import GLHAD
 
-__all__ = ['GLHN']
+__all__ = ['GLHAD']

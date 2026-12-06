@@ -1,8 +1,8 @@
 """
-ImGSL / IGSL (Ren et al., Machine Learning 2024): Improving fraud detection via
+IGSL (Ren et al., Machine Learning 2024): Improving fraud detection via
 imbalanced graph structure learning.
 
-Implementation from the paper (reference/ImGSL.md; no official code is shipped),
+Implementation from the paper (reference/IGSL.md; no official code is shipped),
 built on its two stated foundations, PC-GNN (sampler, label predictor, mini-batch
 multi-relation aggregation) and IDGL (anchor-based iterative graph learning):
 
@@ -111,8 +111,8 @@ def anchor_message(k_mat, anchor_rows, x_anchor):
     return (k_mat @ summary) / lam.clamp(min=1e-12)
 
 
-class ImGSL(nn.Module):
-    """One-layer ImGSL over ``R`` relations."""
+class IGSL(nn.Module):
+    """One-layer IGSL over ``R`` relations."""
 
     def __init__(self, in_dim, embed_dim, n_relations, n_class=2, beta=0.5, epsilon=0.0,
                  heads=4, tau_minus=0.2, max_iter=3, delta=1e-2, remove_hetero=True):

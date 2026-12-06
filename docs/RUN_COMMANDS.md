@@ -116,11 +116,11 @@ python tune_hparams.py --model GHRN --dataset elliptic --gpu 0
 python tune_hparams.py --model GHRN --dataset comp --gpu 0
 ```
 
-### GLHN
+### GLHAD
 
 ```bash
-python tune_hparams.py --model GLHN --dataset elliptic --gpu 0
-python tune_hparams.py --model GLHN --dataset comp --gpu 0
+python tune_hparams.py --model GLHAD --dataset elliptic --gpu 0
+python tune_hparams.py --model GLHAD --dataset comp --gpu 0
 ```
 
 ### GraphConsis
@@ -149,13 +149,13 @@ python tune_hparams.py --model H2IDE --dataset elliptic --gpu 0
 python tune_hparams.py --model H2IDE --dataset comp --gpu 0
 ```
 
-### ImGSL
+### IGSL
 
 ```bash
-python tune_hparams.py --model ImGSL --dataset tfinance --gpu 0
-python tune_hparams.py --model ImGSL --dataset tsocial --gpu 0
-python tune_hparams.py --model ImGSL --dataset elliptic --gpu 0
-python tune_hparams.py --model ImGSL --dataset comp --gpu 0
+python tune_hparams.py --model IGSL --dataset tfinance --gpu 0
+python tune_hparams.py --model IGSL --dataset tsocial --gpu 0
+python tune_hparams.py --model IGSL --dataset elliptic --gpu 0
+python tune_hparams.py --model IGSL --dataset comp --gpu 0
 ```
 
 ### PCGNN
@@ -2032,156 +2032,156 @@ python algorithms/GHRN/GHRN_main.py --dataset comp --data_prefix dataset/ --seed
 python algorithms/GHRN/GHRN_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
-### GLHN
+### GLHAD
 
-#### GLHN - YelpChi (paper hyperparameters)
+#### GLHAD - YelpChi (paper hyperparameters)
 
 ```bash
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
-#### GLHN - Amazon (paper hyperparameters)
+#### GLHAD - Amazon (paper hyperparameters)
 
 ```bash
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
-#### GLHN - T-Finance (paper hyperparameters)
+#### GLHAD - T-Finance (paper hyperparameters)
 
 ```bash
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
-#### GLHN - T-Social (paper hyperparameters)
+#### GLHAD - T-Social (paper hyperparameters)
 
 ```bash
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
-#### GLHN - Elliptic (tuned hyperparameters (step 1))
+#### GLHAD - Elliptic (tuned hyperparameters (step 1))
 
 ```bash
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
-#### GLHN - FDCompCN (tuned hyperparameters (step 1))
+#### GLHAD - FDCompCN (tuned hyperparameters (step 1))
 
 ```bash
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/GLHN/GLHN_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
 ### GraphConsis
@@ -2640,156 +2640,156 @@ python algorithms/H2IDE/H2IDE_main.py --dataset comp --data_prefix dataset/ --se
 python algorithms/H2IDE/H2IDE_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
-### ImGSL
+### IGSL
 
-#### ImGSL - YelpChi (paper hyperparameters)
+#### IGSL - YelpChi (paper hyperparameters)
 
 ```bash
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset yelpchi --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
-#### ImGSL - Amazon (paper hyperparameters)
+#### IGSL - Amazon (paper hyperparameters)
 
 ```bash
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset amazon --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
-#### ImGSL - T-Finance (tuned hyperparameters (step 1))
+#### IGSL - T-Finance (tuned hyperparameters (step 1))
 
 ```bash
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tfinance --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
-#### ImGSL - T-Social (tuned hyperparameters (step 1))
+#### IGSL - T-Social (tuned hyperparameters (step 1))
 
 ```bash
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset tsocial --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
-#### ImGSL - Elliptic (tuned hyperparameters (step 1))
+#### IGSL - Elliptic (tuned hyperparameters (step 1))
 
 ```bash
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset elliptic --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
-#### ImGSL - FDCompCN (tuned hyperparameters (step 1))
+#### IGSL - FDCompCN (tuned hyperparameters (step 1))
 
 ```bash
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/ImGSL/ImGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/IGSL/IGSL_main.py --dataset comp --data_prefix dataset/ --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
 ### PCGNN

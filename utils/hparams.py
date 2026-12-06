@@ -90,7 +90,7 @@ PAPER_EVALUATED = {
                'Squirrel/Actor.'),
     # Paper not in paper/papers-to-read: tuned on every dataset.
     'GHRN': dict(datasets=set(), source='GHRN paper not in paper/papers-to-read.'),
-    'GLHN': dict(
+    'GLHAD': dict(
         datasets={'yelpchi', 'amazon', 'tfinance', 'tsocial'},
         source='GLHAD (CIKM 2024) Sec. 4.1.4: hidden 32, 2 layers, tau 0.1, Adam lr 0.01, '
                'weight decay 1e-5; gamma1/gamma2 from the sensitivity study.'),
@@ -106,7 +106,7 @@ PAPER_EVALUATED = {
         datasets={'yelpchi', 'amazon', 'tfinance', 'tsocial'},
         source='H2IDE (TKDE) Sec. V-A4: lr 0.005, weight decay 5e-5, 1 layer, 500 epochs, '
                'factor dim 8, dropout 0.1; per-dataset alpha1/alpha2/batch/K.'),
-    'ImGSL': dict(
+    'IGSL': dict(
         datasets={'yelpchi', 'amazon'},
         source='IGSL (Machine Learning 2024) Sec. 5.3: lr 0.01, weight decay 1e-3, 150 epochs, '
                'batch 256 / 1024, beta 0.5, epsilon 0.5 / 0, tau- 0.2, alpha 2.'),

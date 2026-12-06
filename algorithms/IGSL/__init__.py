@@ -1,3 +1,3 @@
-from .ImGSL import ImGSL
+from .IGSL import IGSL
 
-__all__ = ['ImGSL']
+__all__ = ['IGSL']

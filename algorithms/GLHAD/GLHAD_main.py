@@ -1,13 +1,13 @@
 '''
-Train GLHN / GLHAD (Guo et al., CIKM 2024) with unified evaluation artifacts.
+Train GLHAD (Guo et al., CIKM 2024) with unified evaluation artifacts.
 
-Usage (from algorithms/GLHN):
-  python GLHN_main.py --dataset yelpchi --gpu 0
-  python GLHN_main.py --dataset amazon --gpu 0
-  python GLHN_main.py --dataset elliptic --gpu 0
-  python GLHN_main.py --dataset tfinance --gpu 0
-  python GLHN_main.py --dataset tsocial --gpu 0
-  python GLHN_main.py --dataset comp --gpu 0
+Usage (from algorithms/GLHAD):
+  python GLHAD_main.py --dataset yelpchi --gpu 0
+  python GLHAD_main.py --dataset amazon --gpu 0
+  python GLHAD_main.py --dataset elliptic --gpu 0
+  python GLHAD_main.py --dataset tfinance --gpu 0
+  python GLHAD_main.py --dataset tsocial --gpu 0
+  python GLHAD_main.py --dataset comp --gpu 0
 '''
 from __future__ import print_function
 
@@ -24,7 +24,7 @@ from sklearn.metrics import average_precision_score
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
-from algorithms.GLHN.GLHN import GLHN, build_relation
+from algorithms.GLHAD.GLHAD import GLHAD, build_relation
 from utils.data_loader import load_dga_arrays
 from utils.hparams import apply_tuned_hparams
 from utils.evaluation import compute_classification_metrics, run_dir_from_args, save_run_outputs
@@ -37,7 +37,7 @@ from utils.training import add_protocol_split_args, add_save_args
 # Hidden 32 on all four paper datasets (YelpChi, Amazon, T-Finance, T-Social); the
 # paper's mini-batch sizes do not apply because this implementation is full-batch.
 # Elliptic / FDCompCN are not in the paper: their rows are only the fallback when
-# configs/tuned/GLHN/<dataset>.json is absent.
+# configs/tuned/GLHAD/<dataset>.json is absent.
 DATASET_DEFAULTS = {
     'yelpchi': dict(hid_dim=32, n_layers=2, gamma1=0.8, gamma2=1.0,
                     epochs=100, early_stop=25, graph_type='hetero'),
@@ -59,7 +59,7 @@ DATASET_DEFAULTS = {
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description='GLHN / GLHAD')
+    parser = argparse.ArgumentParser(description='GLHAD')
     parser.add_argument('--dataset', type=str, default='yelpchi',
                         help='yelpchi / amazon / elliptic / tfinance / tsocial / comp')
     parser.add_argument('--hid_dim', type=int, default=None)
@@ -81,7 +81,7 @@ def parse_args():
     parser.add_argument('--run_tag', type=str, default=None)
     add_save_args(parser)
     add_protocol_split_args(parser, early_stop=None)
-    return apply_tuned_hparams(parser.parse_args(), 'GLHN', parser)
+    return apply_tuned_hparams(parser.parse_args(), 'GLHAD', parser)
 
 
 def apply_dataset_defaults(args):
@@ -141,7 +141,7 @@ def _prepare_relations(raw_rels, n, device, dtype, graph_type):
 
 
 def train(args=None):
-    """Train GLHN. ``args`` is an argparse Namespace (see ``parse_args``)."""
+    """Train GLHAD. ``args`` is an argparse Namespace (see ``parse_args``)."""
     if args is None:
         args = parse_args()
     args = apply_dataset_defaults(args)
@@ -168,13 +168,13 @@ def train(args=None):
     labeled_mask[train_idx] = True
 
     n_class = int(labels.max().item()) + 1
-    model = GLHN(
+    model = GLHAD(
         feat.size(1), args.hid_dim, n_class, n_layers=args.n_layers,
         tau=args.tau, filter_pair=args.filter_pair).to(device)
     optimizer = torch.optim.Adam(
         model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
     ce_w = _ce_weight(labels, train_idx, n_class, device)
-    print('GLHN dataset={} nodes={} rels={} feat={} train={} valid={} test={} '
+    print('GLHAD dataset={} nodes={} rels={} feat={} train={} valid={} test={} '
           'hid={} L={} type={} tau={} g1={} g2={}'.format(
               args.dataset_str, n, [r[0] for r in rels], feat.size(1),
               int(train_idx.numel()), int(valid_idx.numel()), int(test_idx.numel()),
@@ -249,13 +249,13 @@ def train(args=None):
     out_dir = None
     if not args.no_save:
         config = {k: v for k, v in vars(args).items()}
-        config['model'] = 'GLHN'
+        config['model'] = 'GLHAD'
         config['best_valid_auprc'] = best_auc if best_auc >= 0 else None
         config['best_epoch'] = best_epoch
         config['feat_dim'] = int(feat.size(1))
-        out_dir = run_dir_from_args(args, 'GLHN')
+        out_dir = run_dir_from_args(args, 'GLHAD')
         save_run_outputs(
-            out_dir, 'GLHN', config, split_info,
+            out_dir, 'GLHAD', config, split_info,
             test_metrics, model=model, train_metrics=train_metrics,
             predictions=pred[test_idx].cpu().numpy(),
             probabilities=prob[test_idx].cpu().numpy(),
@@ -269,7 +269,7 @@ def train(args=None):
 
 
 def main():
-    run_guarded(train, parse_args(), 'GLHN')
+    run_guarded(train, parse_args(), 'GLHAD')
 
 
 if __name__ == '__main__':

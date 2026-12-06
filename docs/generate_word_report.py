@@ -229,7 +229,7 @@ def main():
         "seeds. Primary metrics are G-Mean, AUROC, AUPRC and Macro-F1. The five "
         "benchmark graphs are Amazon, YelpChi, T-Finance, Elliptic and FDCompCN "
         "(T-Social excluded pending heterophily recomputation). Models with "
-        "complete five-dataset coverage include BWGNN, GLHN, GraphConsis, PMP, "
+        "complete five-dataset coverage include BWGNN, GLHAD, GraphConsis, PMP, "
         "SEC-GFD, BSL and DGA-GNN; SplitGNN is partial at 10%/40%; GAGA and GHRN "
         "cover a subset of datasets.",
     )
@@ -328,7 +328,7 @@ def main():
     )
     add_body(
         doc,
-        "Homophily-aware and grouping models. GLHN mixes low- and high-pass "
+        "Homophily-aware and grouping models. GLHAD mixes low- and high-pass "
         "filters using predicted local homophily and is consistently solid "
         "across datasets without extreme failures, with a notable relative "
         "advantage on FDCompCN G-Mean where isolation makes pure neighbourhood "
@@ -359,7 +359,7 @@ def main():
         "(3) Sparse large graphs (Elliptic): DGA-GNN and BWGNN exploit structure "
         "without drowning in density cost. (4) Isolated sparse corporate graph "
         "(FDCompCN): absolute scores drop sharply (AUPRC often <0.4); methods "
-        "that degrade gracefully to features (DGA-GNN, GraphConsis, GLHN) retain "
+        "that degrade gracefully to features (DGA-GNN, GraphConsis, GLHAD) retain "
         "relative advantages, while structure-heavy filters cannot invent missing "
         "edges.",
     )
@@ -428,7 +428,7 @@ def main():
         "(BWGNN) provide strong, label-efficient baselines on frequency-"
         "separable fraud; relation-aware and grouping models (GraphConsis, PMP, "
         "DGA-GNN) unlock YelpChi and further lift precision-oriented metrics; "
-        "homophily-mixing (GLHN) and efficient spectral variants (SEC-GFD) offer "
+        "homophily-mixing (GLHAD) and efficient spectral variants (SEC-GFD) offer "
         "balanced accuracy–cost trade-offs; barely-supervised designs need "
         "dataset conditions that match their assumptions. FDCompCN remains the "
         "hardest stress test because isolation removes the inductive bias GNNs "

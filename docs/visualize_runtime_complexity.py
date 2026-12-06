@@ -277,7 +277,7 @@ def plot_params_bars(collapsed: pd.DataFrame, out_path: Path) -> None:
     fig.text(
         0.5,
         0.01,
-        "Caption: Model capacity on a log axis. SplitGNN / GAGA / GLHN remain "
+        "Caption: Model capacity on a log axis. SplitGNN / GAGA / GLHAD remain "
         "compact; PMP and DGA-GNN grow with feature width and grouping heads.",
         ha="center",
         fontsize=8,

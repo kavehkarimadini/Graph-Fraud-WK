@@ -168,7 +168,7 @@ def collect_runs() -> list[dict]:
                     if r:
                         rows.append(r)
 
-    # train_{10,20,30,40}pct / {GLHN,GraphConsis} / {Dataset} / seed*
+    # train_{10,20,30,40}pct / {GLHAD,GraphConsis} / {Dataset} / seed*
     for pct, ratio in [(10, 0.1), (20, 0.2), (30, 0.3), (40, 0.4)]:
         base = RESULTS / f"train_{pct}pct"
         if not base.exists():

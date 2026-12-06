@@ -199,9 +199,9 @@ Loaders keep **labeled** nodes only (~46.5k: 4,545 illicit / 42,019 licit), indu
 
 Multi-relation company graph from [Wu et al., CIKM 2023](https://dl.acm.org/doi/10.1145/3583780.3615067) (SplitGNN). Place `dataset/comp.dgl` (5,317 nodes, 57-d features, 559 fraud / 10.5%). Relations: C-I-C, C-S-C, C-P-C, plus a homogeneous union.
 
-Used by **GraphConsis** (`--file_name comp`, three non-homo relations), **BWGNN** (`--dataset comp`, homo edges), **SplitGNN** (`--dataset comp`, all relations + signed homo edges), **DGA-GNN**, **GLHN**, **BSL**, **CARE-GNN**, **H2-FDetector**, **FRAUDRE**, **PC-GNN**, **SparseGAD**, **AMNet**, **GHRN**, **GGCN**, **TAM**, **GDN**, **ImGSL**, **CGNN**, **H2IDE**, **CIE-GAD**, and **COFRAUD**. Loaded without importing DGL.
+Used by **GraphConsis** (`--file_name comp`, three non-homo relations), **BWGNN** (`--dataset comp`, homo edges), **SplitGNN** (`--dataset comp`, all relations + signed homo edges), **DGA-GNN**, **GLHAD**, **BSL**, **CARE-GNN**, **H2-FDetector**, **FRAUDRE**, **PC-GNN**, **SparseGAD**, **AMNet**, **GHRN**, **GGCN**, **TAM**, **GDN**, **IGSL**, **CGNN**, **H2IDE**, **CIE-GAD**, and **COFRAUD**. Loaded without importing DGL.
 
-### Train / valid / test protocol (GraphConsis, BWGNN, SplitGNN, DGA-GNN, GLHN, BSL, CARE-GNN, H2-FDetector, FRAUDRE, PC-GNN, SparseGAD, AMNet, GHRN, GGCN, TAM, GDN, ImGSL, CGNN, H2IDE, CIE-GAD, COFRAUD, PMP, SEC-GFD)
+### Train / valid / test protocol (GraphConsis, BWGNN, SplitGNN, DGA-GNN, GLHAD, BSL, CARE-GNN, H2-FDetector, FRAUDRE, PC-GNN, SparseGAD, AMNet, GHRN, GGCN, TAM, GDN, IGSL, CGNN, H2IDE, CIE-GAD, COFRAUD, PMP, SEC-GFD)
 
 All three models use the same stratified split of **labeled** nodes:
 
@@ -255,7 +255,7 @@ Each algorithm folder has its own `*_main.py` (or `supervised_train.py` / `main.
 | BWGNN       | `cd algorithms/BWGNN` then `python BWGNN_main.py --dataset tfinance --gpu 0` (also `tsocial`, `yelpchi`, `amazon`, `elliptic`, `comp`)                                                                          |
 | SplitGNN    | `cd algorithms/SplitGNN` then `python SplitGNN_main.py --dataset comp --gpu 0` (also `yelpchi`, `amazon`, `elliptic`)                                                                                           |
 | DGA-GNN     | `cd algorithms/DGAGNN` then `python DGAGNN_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                        |
-| GLHN        | `cd algorithms/GLHN` then `python GLHN_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                            |
+| GLHAD        | `cd algorithms/GLHAD` then `python GLHAD_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                            |
 | BSL         | `cd algorithms/BSL` then `python BSL_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                              |
 | CARE-GNN    | `cd algorithms/CAREGNN` then `python CAREGNN_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                      |
 | H2-FDetector | `cd algorithms/H2FDetector` then `python H2FDetector_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                             |
@@ -267,7 +267,7 @@ Each algorithm folder has its own `*_main.py` (or `supervised_train.py` / `main.
 | GGCN        | `cd algorithms/GGCN` then `python GGCN_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                            |
 | TAM         | `cd algorithms/TAM` then `python TAM_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                              |
 | GDN         | `cd algorithms/GDN` then `python GDN_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                              |
-| ImGSL       | `cd algorithms/ImGSL` then `python ImGSL_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                          |
+| IGSL       | `cd algorithms/IGSL` then `python IGSL_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                          |
 | CGNN        | `cd algorithms/CGNN` then `python CGNN_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`; `--n_black 1` / `5` for the paper few-label split)                         |
 | H2IDE       | `cd algorithms/H2IDE` then `python H2IDE_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                          |
 | CIE-GAD     | `cd algorithms/CIEGAD` then `python CIEGAD_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                        |
@@ -621,18 +621,18 @@ python DGAGNN_main.py --dataset comp --gpu 0
 cd ../..
 ```
 
-#### GLHN (`algorithms/GLHN/GLHN_main.py`)
+#### GLHAD (`algorithms/GLHAD/GLHAD_main.py`)
 
-Local-homophily-guided low/high-pass fusion (CIKM 2024; paper name GLHAD). Same 40/20/40 protocol.
+Local-homophily-guided low/high-pass fusion (CIKM 2024). Same 40/20/40 protocol.
 
 ```powershell
-cd algorithms/GLHN
-python GLHN_main.py --dataset yelpchi --gpu 0
-python GLHN_main.py --dataset amazon --gpu 0
-python GLHN_main.py --dataset elliptic --gpu 0
-python GLHN_main.py --dataset tfinance --gpu 0
-python GLHN_main.py --dataset tsocial --gpu 0
-python GLHN_main.py --dataset comp --gpu 0
+cd algorithms/GLHAD
+python GLHAD_main.py --dataset yelpchi --gpu 0
+python GLHAD_main.py --dataset amazon --gpu 0
+python GLHAD_main.py --dataset elliptic --gpu 0
+python GLHAD_main.py --dataset tfinance --gpu 0
+python GLHAD_main.py --dataset tsocial --gpu 0
+python GLHAD_main.py --dataset comp --gpu 0
 cd ../..
 ```
 
@@ -805,19 +805,19 @@ python GDN_main.py --dataset yelpchi --add_constraint 0 --gpu 0   # backbone onl
 cd ../..
 ```
 
-#### ImGSL (`algorithms/ImGSL/ImGSL_main.py`)
+#### IGSL (`algorithms/IGSL/IGSL_main.py`)
 
 Imbalanced Graph Structure Learning (IGSL, Machine Learning 2024), implemented from the paper (no official code): multi-relational class-balanced node sampler, label-predictor edge pruning, and per-relation iterative node-anchor graph learning (IDGL-style) mixed with the refined input graph. Mini-batch training; same 40/20/40 protocol.
 
 ```powershell
-cd algorithms/ImGSL
-python ImGSL_main.py --dataset yelpchi --gpu 0
-python ImGSL_main.py --dataset amazon --gpu 0
-python ImGSL_main.py --dataset elliptic --gpu 0
-python ImGSL_main.py --dataset tfinance --gpu 0
-python ImGSL_main.py --dataset tsocial --gpu 0
-python ImGSL_main.py --dataset comp --gpu 0
-python ImGSL_main.py --dataset amazon --remove_hetero 1 --oversample_ratio 0.5 --gpu 0   # paper-literal Eq. 9
+cd algorithms/IGSL
+python IGSL_main.py --dataset yelpchi --gpu 0
+python IGSL_main.py --dataset amazon --gpu 0
+python IGSL_main.py --dataset elliptic --gpu 0
+python IGSL_main.py --dataset tfinance --gpu 0
+python IGSL_main.py --dataset tsocial --gpu 0
+python IGSL_main.py --dataset comp --gpu 0
+python IGSL_main.py --dataset amazon --remove_hetero 1 --oversample_ratio 0.5 --gpu 0   # paper-literal Eq. 9
 cd ../..
 ```
 
@@ -1107,11 +1107,11 @@ Explicit command-line flags always win over tuned values. Every run prints, and 
 | GDN ¹       | tune    | tune   | tune      | tune     | tune     | tune     |
 | GGCN        | tune    | tune   | tune      | tune     | tune     | tune     |
 | GHRN ¹      | tune    | tune   | tune      | tune     | tune     | tune     |
-| GLHN        | paper   | paper  | paper     | paper    | tune     | tune     |
+| GLHAD        | paper   | paper  | paper     | paper    | tune     | tune     |
 | GraphConsis | paper   | tune   | tune      | tune     | tune     | tune     |
 | H2-FDetector| paper   | paper  | tune      | tune     | tune     | tune     |
 | H2IDE       | paper   | paper  | paper     | paper    | tune     | tune     |
-| ImGSL       | paper   | paper  | tune      | tune     | tune     | tune     |
+| IGSL       | paper   | paper  | tune      | tune     | tune     | tune     |
 | PC-GNN      | paper   | paper  | tune      | tune     | tune     | tune     |
 | PMP         | paper   | paper  | paper     | paper    | tune     | tune     |
 | SEC-GFD ²   | paper   | paper  | paper     | paper    | tune     | tune     |
@@ -1145,7 +1145,7 @@ Every command below runs from the **repo root** with the venv active. On RunPod 
 
 | Setting        | Values |
 | -------------- | ------ |
-| Models         | AMNet, BSL, BWGNN, CAREGNN, CGNN, CIEGAD, COFRAUD, DGAGNN, FRAUDRE, GDN, GGCN, GHRN, GLHN, GraphConsis, H2FDetector, H2IDE, ImGSL, PCGNN, PMP, SEC_GFD, SparseGAD, SplitGNN, TAM |
+| Models         | AMNet, BSL, BWGNN, CAREGNN, CGNN, CIEGAD, COFRAUD, DGAGNN, FRAUDRE, GDN, GGCN, GHRN, GLHAD, GraphConsis, H2FDetector, H2IDE, IGSL, PCGNN, PMP, SEC_GFD, SparseGAD, SplitGNN, TAM |
 | Datasets       | `yelpchi`, `amazon`, `tfinance`, `tsocial`, `elliptic`, `comp` (FDCompCN) |
 | Training ratio | `0.1`, `0.2`, `0.3`, `0.4` (valid 20% / test 40% fixed) |
 | Seeds          | `123`, `1234`, `12345`, `123456`, `1234567` |
@@ -1205,7 +1205,7 @@ Commit the resulting `configs/tuned/**/*.json` (or copy them to every machine th
 
 ```bash
 mkdir -p logs
-MODELS="AMNet BSL BWGNN CAREGNN CGNN CIEGAD COFRAUD DGAGNN FRAUDRE GDN GGCN GHRN GLHN H2FDetector H2IDE ImGSL PCGNN PMP SEC_GFD SparseGAD SplitGNN TAM"
+MODELS="AMNet BSL BWGNN CAREGNN CGNN CIEGAD COFRAUD DGAGNN FRAUDRE GDN GGCN GHRN GLHAD H2FDetector H2IDE IGSL PCGNN PMP SEC_GFD SparseGAD SplitGNN TAM"
 DATASETS="yelpchi amazon tfinance tsocial elliptic comp"
 RATIOS="0.1 0.2 0.3 0.4"
 SEEDS="123 1234 12345 123456 1234567"
@@ -1239,7 +1239,7 @@ To run a subset, shorten `MODELS` / `DATASETS` (e.g. `MODELS="BWGNN"`, `DATASETS
 
 ```powershell
 New-Item -ItemType Directory -Force logs | Out-Null
-$Models   = 'AMNet','BSL','BWGNN','CAREGNN','CGNN','CIEGAD','COFRAUD','DGAGNN','FRAUDRE','GDN','GGCN','GHRN','GLHN','H2FDetector','H2IDE','ImGSL','PCGNN','PMP','SEC_GFD','SparseGAD','SplitGNN','TAM','GraphConsis'
+$Models   = 'AMNet','BSL','BWGNN','CAREGNN','CGNN','CIEGAD','COFRAUD','DGAGNN','FRAUDRE','GDN','GGCN','GHRN','GLHAD','H2FDetector','H2IDE','IGSL','PCGNN','PMP','SEC_GFD','SparseGAD','SplitGNN','TAM','GraphConsis'
 $Datasets = 'yelpchi','amazon','tfinance','tsocial','elliptic','comp'
 $Ratios   = 0.1,0.2,0.3,0.4
 $Seeds    = 123,1234,12345,123456,1234567
@@ -1417,14 +1417,14 @@ Same as GraphSAGE, plus:
 | `--learning_rate` | `0.01`     | Learning rate                                                       |
 | `--gpu`           | `0`        | Device                                                              |
 
-### GLHN (`algorithms/GLHN/GLHN_main.py`)
+### GLHAD (`algorithms/GLHAD/GLHAD_main.py`)
 
 | Argument                | Default   | Description                                                         |
 | ----------------------- | --------- | ------------------------------------------------------------------- |
 | `--dataset`             | `yelpchi` | `yelpchi` / `amazon` / `elliptic` / `tfinance` / `tsocial` / `comp` |
 | `--train_ratio`         | `0.4`     | Train fraction of labeled nodes (valid/test fixed 20/40)            |
 | `--hid_dim`             | `32`      | Hidden size (`10` on T-Social)                                      |
-| `--n_layers`            | `2`       | GLHN layers                                                         |
+| `--n_layers`            | `2`       | GLHAD layers                                                         |
 | `--tau`                 | `0.1`     | InfoNCE temperature                                                 |
 | `--gamma1` / `--gamma2` | paper     | Weights of `L_k` / `L_u` (0.8/1.0 on YelpChi)                       |
 | `--graph_type`          | dataset   | `hetero` (mean-pool relations) or `homo`                            |
@@ -1632,7 +1632,7 @@ Same as GraphSAGE, plus:
 | `--epochs`             | `100`       | Max epochs, early stop on valid AUPRC with patience 20 (T-Social: 50 / 10)    |
 | `--gpu`                | `0`         | Device                                                                      |
 
-### ImGSL (`algorithms/ImGSL/ImGSL_main.py`)
+### IGSL (`algorithms/IGSL/IGSL_main.py`)
 
 | Argument             | Default     | Description                                                                         |
 | -------------------- | ----------- | ----------------------------------------------------------------------------------- |
@@ -1813,7 +1813,7 @@ Defaults are the released code's values on YelpChi / Amazon / T-Finance / T-Soci
 | **BWGNN**       | [Rethinking Graph Neural Networks for Anomaly Detection](https://proceedings.mlr.press/v162/tang22b.html)                                                                                | ICML 2022  | [BibTex](https://github.com/safe-graph/DGFraud/blob/master/reference/bwgnn.txt)       |
 | **SplitGNN**    | [SplitGNN: Spectral Graph Neural Network for Fraud Detection against Heterophily](https://dl.acm.org/doi/10.1145/3583780.3615067)                                                        | CIKM 2023  | [BibTex](https://github.com/safe-graph/DGFraud/blob/master/reference/splitgnn.txt)    |
 | **DGA-GNN**     | [DGA-GNN: Dynamic Grouping Aggregation GNN for Fraud Detection](https://ojs.aaai.org/index.php/AAAI/article/view/29067)                                                                  | AAAI 2024  | [BibTex](https://github.com/safe-graph/DGFraud/blob/master/reference/dgagnn.txt)      |
-| **GLHN**        | [Graph Local Homophily Network for Anomaly Detection](https://doi.org/10.1145/3627673.3679785)                                                                                           | CIKM 2024  | [BibTex](https://github.com/safe-graph/DGFraud/blob/master/reference/glhn.txt)        |
+| **GLHAD**        | [Graph Local Homophily Network for Anomaly Detection](https://doi.org/10.1145/3627673.3679785)                                                                                           | CIKM 2024  | [BibTex](https://github.com/safe-graph/DGFraud/blob/master/reference/glhad.txt)        |
 | **BSL**         | [Barely Supervised Learning for Graph-Based Fraud Detection](https://ojs.aaai.org/index.php/AAAI/article/view/29593)                                                                     | AAAI 2024  | [BibTex](https://github.com/safe-graph/DGFraud/blob/master/reference/bsl.txt)         |
 | **CARE-GNN**    | [Enhancing Graph Neural Network-based Fraud Detectors against Camouflaged Fraudsters](https://arxiv.org/pdf/2008.08692.pdf)                                                              | CIKM 2020  | [BibTex](https://github.com/YingtongDou/CARE-GNN#citation)                            |
 | **H2-FDetector** | [H2-FDetector: A GNN-based Fraud Detector with Homophilic and Heterophilic Connections](https://dl.acm.org/doi/10.1145/3485447.3512195)                                               | WWW 2022   | [BibTex](https://github.com/shifengzhao/H2-FDetector#citation)                        |
@@ -1825,7 +1825,7 @@ Defaults are the released code's values on YelpChi / Amazon / T-Finance / T-Soci
 | **GGCN**        | [Two Sides of the Same Coin: Heterophily and Oversmoothing in Graph Convolutional Neural Networks](https://arxiv.org/abs/2102.06462)                                                    | ICDM 2022  | [BibTex](algorithms/GGCN/README.md#paper)                                             |
 | **TAM**         | [Truncated Affinity Maximization: One-class Homophily Modeling for Graph Anomaly Detection](https://arxiv.org/abs/2306.00006)                                                           | NeurIPS 2023 | [BibTex](algorithms/TAM/README.md#paper)                                            |
 | **GDN**         | [Alleviating Structural Distribution Shift in Graph Anomaly Detection](https://doi.org/10.1145/3539597.3570377)                                                                          | WSDM 2023  | [BibTex](algorithms/GDN/README.md#paper)                                              |
-| **ImGSL**       | [Improving fraud detection via imbalanced graph structure learning](https://doi.org/10.1007/s10994-023-06464-0)                                                                          | Machine Learning 2024 | [BibTex](algorithms/ImGSL/README.md#paper)                                 |
+| **IGSL**       | [Improving fraud detection via imbalanced graph structure learning](https://doi.org/10.1007/s10994-023-06464-0)                                                                          | Machine Learning 2024 | [BibTex](algorithms/IGSL/README.md#paper)                                 |
 | **CGNN**        | [Context-aware Graph Neural Network for Graph-based Fraud Detection with Extremely Limited Labels](https://doi.org/10.1609/aaai.v39i11.33319)                                            | AAAI 2025  | [BibTex](algorithms/CGNN/README.md#paper)                                             |
 | **H2IDE**       | [Nowhere to H²IDE: Fraud Detection From Multi-Relation Graphs via Disentangled Homophily and Heterophily Identification](https://doi.org/10.1109/TKDE.2024.3523107)                 | TKDE 2025  | [BibTex](algorithms/H2IDE/README.md#paper)                                            |
 | **CIE-GAD**     | [Correlation Information Enhanced Graph Anomaly Detection via Hypergraph Transformation](https://doi.org/10.1109/TCYB.2025.3558941)                                                  | TCYB 2025  | [BibTex](algorithms/CIEGAD/README.md#paper)                                           |
@@ -1841,7 +1841,7 @@ Defaults are the released code's values on YelpChi / Amazon / T-Finance / T-Soci
 - **BWGNN:** beta-wavelet polynomial filters (`PolyConv`) with `torch.sparse`
 - **SplitGNN:** signed multi-relation beta-wavelet filters (`PolyConv` + `RelationAware`) with `torch.sparse`
 - **DGA-GNN:** decision-tree binning + grouped mean aggregation + attention (no DGL)
-- **GLHN:** local-homophily prediction + `I-L` / `L` mix + InfoNCE (no DGL)
+- **GLHAD:** local-homophily prediction + `I-L` / `L` mix + InfoNCE (no DGL)
 - **BSL:** GCN + NA/AA/NN disentanglement + weak/strong unlabeled augmentations (no DGL)
 - **CARE-GNN:** label-aware top-p neighbour filtering (vectorised over CSR) + RL thresholds + threshold-weighted relation sum (no DGL)
 - **H2-FDetector:** relation-aware edge-sign scorer + signed multi-head attention (gather / segment softmax) + prototype loss (no DGL)
@@ -1853,7 +1853,7 @@ Defaults are the released code's values on YelpChi / Amazon / T-Finance / T-Soci
 - **GGCN:** signed cosine-similarity messages + learnable degree correction + decaying residuals, on edge lists with custom-backward CSR kernels (sampled dot products and value-weighted sparse products; no dense `N x N`, no DGL / PyG)
 - **TAM:** unsupervised; two-layer GCN encoders (`torch.sparse` CSR) maximising local affinity `z_i . (A z)_i / d_i` on the original graph, trained on graphs truncated by vectorised per-node distance thresholds (edge masks + reverse-edge indices; no dense `N x N`, no DGL / PyG)
 - **GDN:** per-relation mean aggregation (CSR gathers + `index_add_`) on a trainable feature table + gradient-based feature split + prototype / neighbourhood KL constraints with vectorised non-neighbour sampling (no DGL / PyG)
-- **ImGSL:** degree / class-frequency sampler per relation + label-predictor edge pruning (CSR gathers) + K-head weighted-cosine node-anchor graphs with two-step anchor message passing and dynamic stopping (no dense `N x N`, no DGL / PyG)
+- **IGSL:** degree / class-frequency sampler per relation + label-predictor edge pruning (CSR gathers) + K-head weighted-cosine node-anchor graphs with two-step anchor message passing and dynamic stopping (no dense `N x N`, no DGL / PyG)
 - **CGNN:** per-neighbour normal / abnormal subspace projections + supervised contrastive loss + two-way denoising attention, aggregated over CSR gathers with `index_add_`; consistency training permutes subspace components within each gray centre's neighbourhood (segment-wise random sort; no DGL / PyG)
 - **H2IDE:** factor-wise embeddings + cosine edge homophily with prototype-weighted factor mixing (hinge loss on labeled edges) + signed per-relation per-factor attention (segment softmax over CSR gathers) + CLUB pairwise MI penalty; two-hop GraphSAGE-style sampling for training and chunked exact layer-wise inference (no DGL / PyG)
 - **CIE-GAD:** Jacobi spectral banks on shared CSR `A_hat` + node-level attention fusion + dual-hypergraph HCRE as `D^{-1/2}(A+D)/√2` (no dense incidence matrix) + deep supervision; full-batch (no DGL / PyG)
@@ -1880,7 +1880,7 @@ Defaults are the released code's values on YelpChi / Amazon / T-Finance / T-Soci
 | **BWGNN**       | Graph Anomaly   | Homogeneous   | Beta wavelet GNN    |
 | **SplitGNN**    | Financial Fraud | Heterogeneous | Split beta wavelet  |
 | **DGA-GNN**     | Financial Fraud | Heterogeneous | Grouped GraphSAGE   |
-| **GLHN**        | Graph Anomaly   | Heterogeneous | Homophily mix GNN   |
+| **GLHAD**        | Graph Anomaly   | Heterogeneous | Homophily mix GNN   |
 | **BSL**         | Graph Anomaly   | Homogeneous   | Disentangled GCN    |
 | **CARE-GNN**    | Opinion Fraud   | Heterogeneous | GraphSAGE + RL      |
 | **H2-FDetector** | Opinion Fraud  | Heterogeneous | Signed GAT          |
@@ -1892,7 +1892,7 @@ Defaults are the released code's values on YelpChi / Amazon / T-Finance / T-Soci
 | **GGCN**        | Heterophilous Graphs | Homogeneous | Signed GCN + degree correction |
 | **TAM**         | Graph Anomaly (unsupervised) | Homogeneous | GCN + affinity maximisation + edge truncation |
 | **GDN**         | Opinion Fraud   | Heterogeneous | RGCN + feature decomposition |
-| **ImGSL**       | Opinion Fraud   | Heterogeneous | GCN + graph structure learning |
+| **IGSL**       | Opinion Fraud   | Heterogeneous | GCN + graph structure learning |
 | **CGNN**        | Graph Fraud (few labels) | Homogeneous | Subspace-decomposed GNN + consistency training |
 | **H2IDE**       | Opinion / Financial Fraud | Heterogeneous | Disentangled signed GAT + MI independence |
 | **CIE-GAD**     | Graph Anomaly   | Homogeneous   | Jacobi spectral GNN + hypergraph HCRE |
@@ -2066,8 +2066,8 @@ python SplitGNN_main.py --dataset comp --gpu 0
 cd algorithms\DGAGNN
 python DGAGNN_main.py --dataset comp --gpu 0
 
-cd algorithms\GLHN
-python GLHN_main.py --dataset comp --gpu 0
+cd algorithms\GLHAD
+python GLHAD_main.py --dataset comp --gpu 0
 
 cd algorithms\BSL
 python BSL_main.py --dataset comp --gpu 0
@@ -2084,7 +2084,7 @@ FDCompCN (`dataset/comp.dgl`) is now a first-class dataset for GraphConsis and B
 - **GraphConsis** — the three non-homo relations (C-I-C / C-S-C / C-P-C), toolbox stratified split
 - **BWGNN** — homogeneous union only
 - **SplitGNN** — all relations; signed homo edges + hinge loss; official file masks by default
-- **DGA-GNN / GLHN** — the three non-homo relations; toolbox 40/20/40 split
+- **DGA-GNN / GLHAD** — the three non-homo relations; toolbox 40/20/40 split
 - **BSL** — homogeneous union of the three non-homo relations; toolbox 40/20/40 (or `--paper_split`)
 
 ```powershell
@@ -2147,17 +2147,17 @@ python DGAGNN_main.py --dataset comp --gpu 0
 
 Hyperparameters default to the official yaml per dataset (`n_hidden`, heads, bins `k`, grouping threshold `z`) with the paper's optimiser settings (Adam lr `1e-3`, weight decay `1e-3`, up to 1000 epochs) on its five datasets; FDCompCN is tuned (see [Hyperparameter Policy](#hyperparameter-policy)). `--train_ratio` still only shrinks the 40% train pool. `--no_bin_encoding` skips DT binning. T-Social uses a smaller hidden size than the paper yaml because that graph is large.
 
-**GLHN** (Guo et al., CIKM 2024; paper name GLHAD) is in the toolbox as a DGL-free port of `reference/GLHN/GLHN.md`.
+**GLHAD** (Guo et al., CIKM 2024) is in the toolbox as a DGL-free port of `reference/GLHAD/GLHAD.md`.
 
 It predicts node-level local homophily, mixes low-pass (`I-L`) and high-pass (`L`) signals with that weight, and adds the two camouflage-resistant InfoNCE losses. Training uses this repo’s 40/20/40 split, valid-AUPRC checkpointing, and the same `metrics.json` / `checkpoint.pt` artifacts. No DGL.
 
 ```powershell
-cd algorithms\GLHN
-python GLHN_main.py --dataset yelpchi --gpu 0
-python GLHN_main.py --dataset amazon --gpu 0
-python GLHN_main.py --dataset elliptic --gpu 0
-python GLHN_main.py --dataset tfinance --gpu 0
-python GLHN_main.py --dataset comp --gpu 0
+cd algorithms\GLHAD
+python GLHAD_main.py --dataset yelpchi --gpu 0
+python GLHAD_main.py --dataset amazon --gpu 0
+python GLHAD_main.py --dataset elliptic --gpu 0
+python GLHAD_main.py --dataset tfinance --gpu 0
+python GLHAD_main.py --dataset comp --gpu 0
 ```
 
 Paper defaults: hidden 32 (10 on T-Social), 2 layers, `τ=0.1`, Adam `lr=0.01`. `--graph_type hetero` mean-pools per-relation filters on YelpChi / Amazon / FDCompCN. `--train_ratio` still only shrinks the 40% train pool. T-Social is full-graph, so memory is higher than the paper's mini-batch setup.
@@ -2182,7 +2182,7 @@ Early stopping is now **on by default** for GraphConsis and BWGNN.
 
 `--early_stop` defaults to **25**: training stops if valid AUPRC does not improve for 25 epochs. The best valid-AUPRC checkpoint is still restored before test metrics.
 
-Pass `--early_stop 0` if you want to run every epoch. SplitGNN / DGA-GNN / GLHN / BSL keep their own per-dataset patience values.
+Pass `--early_stop 0` if you want to run every epoch. SplitGNN / DGA-GNN / GLHAD / BSL keep their own per-dataset patience values.
 
 ---
 
@@ -2324,19 +2324,19 @@ cd ../..
 
 ---
 
-### GLHN
+### GLHAD
 
 Per-dataset defaults: hidden 32 (10 on T-Social), 2 layers, `τ=0.1`, hetero on Yelp/Amazon/comp, homo on elliptic/tfinance/tsocial.
 
 ```bash
-cd algorithms/GLHN
+cd algorithms/GLHAD
 
-python GLHN_main.py --dataset yelpchi --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
-python GLHN_main.py --dataset amazon --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
-python GLHN_main.py --dataset elliptic --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
-python GLHN_main.py --dataset tfinance --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
-python GLHN_main.py --dataset tsocial --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
-python GLHN_main.py --dataset comp --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python GLHAD_main.py --dataset yelpchi --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python GLHAD_main.py --dataset amazon --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python GLHAD_main.py --dataset elliptic --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python GLHAD_main.py --dataset tfinance --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python GLHAD_main.py --dataset tsocial --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python GLHAD_main.py --dataset comp --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
 
 cd ../..
 ```
@@ -2552,19 +2552,19 @@ cd ../..
 
 ---
 
-### ImGSL
+### IGSL
 
-Paper defaults: lr `0.01`, weight decay `1e-3`, `beta 0.5`, `tau- 0.2`, `alpha 2`, 512 anchors; batch 256 / `epsilon 0.5` on Amazon, 1024 / `0` elsewhere; up to 150 epochs with patience 30. Label-dependent Eq. 9 edits off (see `algorithms/ImGSL/README.md`).
+Paper defaults: lr `0.01`, weight decay `1e-3`, `beta 0.5`, `tau- 0.2`, `alpha 2`, 512 anchors; batch 256 / `epsilon 0.5` on Amazon, 1024 / `0` elsewhere; up to 150 epochs with patience 30. Label-dependent Eq. 9 edits off (see `algorithms/IGSL/README.md`).
 
 ```bash
-cd algorithms/ImGSL
+cd algorithms/IGSL
 
-python ImGSL_main.py --dataset yelpchi --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
-python ImGSL_main.py --dataset amazon --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
-python ImGSL_main.py --dataset elliptic --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
-python ImGSL_main.py --dataset tfinance --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
-python ImGSL_main.py --dataset tsocial --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
-python ImGSL_main.py --dataset comp --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python IGSL_main.py --dataset yelpchi --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python IGSL_main.py --dataset amazon --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python IGSL_main.py --dataset elliptic --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python IGSL_main.py --dataset tfinance --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python IGSL_main.py --dataset tsocial --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python IGSL_main.py --dataset comp --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
 
 cd ../..
 ```

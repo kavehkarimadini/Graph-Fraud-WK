@@ -70,7 +70,7 @@ SPACES = {
         hid_dim=HIDDEN, order=[2, 3, 4, 5],
         del_ratio=[0.01, 0.015, 0.03, 0.05, 0.1],               # GADBench 10^U(-2,-1)
         learning_rate=LR, weight_decay=[0.0, 1e-5, 1e-4, 1e-3]),
-    'GLHN': dict(
+    'GLHAD': dict(
         hid_dim=HIDDEN, n_layers=[1, 2, 3], tau=[0.05, 0.1, 0.5],
         gamma1=[0.2, 0.4, 0.6, 0.8, 1.0], gamma2=[0.2, 0.4, 0.6, 0.8, 1.0],  # GLHAD sensitivity range
         learning_rate=[1e-3, 5e-3, 1e-2, 5e-2], weight_decay=[1e-5, 1e-4, 1e-3, 1e-2]),
@@ -85,7 +85,7 @@ SPACES = {
         n_factors=[4, 8, 12], factor_dim=[8, 16], alpha1=[0.8, 1.2],
         alpha2=[0.001, 0.01, 0.1], dropout=[0.0, 0.1, 0.2], batch_size=[256, 1024],
         learning_rate=[1e-3, 5e-3, 1e-2], weight_decay=[5e-5, 1e-4, 5e-4]),
-    'ImGSL': dict(
+    'IGSL': dict(
         emb_size=[32, 64, 128], beta=[0.3, 0.5, 0.7], epsilon=[0.0, 0.25, 0.5],
         tau_minus=[0.1, 0.2, 0.3], batch_size=[256, 512, 1024],  # IGSL Sec. 5.8 ranges
         learning_rate=[1e-3, 5e-3, 1e-2], weight_decay=[1e-4, 1e-3, 1e-2]),
@@ -129,10 +129,10 @@ DATASET_OVERRIDES = {
         'GDN': dict(topk=[2, 3, 5], emb_size=[32, 64]),           # 10 features
         'GGCN': dict(hidden=[10, 16, 32], nlayers=[1, 2]),
         'GHRN': dict(hid_dim=[10, 16, 32]),
-        'GLHN': dict(hid_dim=[10, 16, 32]),
+        'GLHAD': dict(hid_dim=[10, 16, 32]),
         'GraphConsis': dict(dim_1=[32, 64, 128], batch_size=[256, 512]),
         'H2FDetector': dict(intra_dim=[8, 16], head=[2, 4]),
-        'ImGSL': dict(emb_size=[32, 64]),
+        'IGSL': dict(emb_size=[32, 64]),
         'SparseGAD': dict(hidden=[16, 32]),
         'TAM': dict(embedding_dim=[64, 128], cutting=[3, 4, 5], n_tree=[1, 2]),
     },

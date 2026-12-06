@@ -1,13 +1,13 @@
 '''
-Train ImGSL / IGSL (Ren et al., Machine Learning 2024) with unified evaluation artifacts.
+Train IGSL (Ren et al., Machine Learning 2024) with unified evaluation artifacts.
 
-Usage (from algorithms/ImGSL):
-  python ImGSL_main.py --dataset yelpchi --gpu 0
-  python ImGSL_main.py --dataset amazon --gpu 0
-  python ImGSL_main.py --dataset elliptic --gpu 0
-  python ImGSL_main.py --dataset tfinance --gpu 0
-  python ImGSL_main.py --dataset tsocial --gpu 0
-  python ImGSL_main.py --dataset comp --gpu 0
+Usage (from algorithms/IGSL):
+  python IGSL_main.py --dataset yelpchi --gpu 0
+  python IGSL_main.py --dataset amazon --gpu 0
+  python IGSL_main.py --dataset elliptic --gpu 0
+  python IGSL_main.py --dataset tfinance --gpu 0
+  python IGSL_main.py --dataset tsocial --gpu 0
+  python IGSL_main.py --dataset comp --gpu 0
 '''
 from __future__ import print_function
 
@@ -25,7 +25,7 @@ from sklearn.metrics import average_precision_score
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
-from algorithms.ImGSL.ImGSL import ImGSL, build_csr
+from algorithms.IGSL.IGSL import IGSL, build_csr
 from utils.data_loader import load_dga_arrays
 from utils.hparams import apply_tuned_hparams
 from utils.evaluation import compute_classification_metrics, run_dir_from_args, save_run_outputs
@@ -55,7 +55,7 @@ DATASET_DEFAULTS = {
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description='ImGSL')
+    parser = argparse.ArgumentParser(description='IGSL')
     parser.add_argument('--dataset', type=str, default='yelpchi',
                         help='yelpchi / amazon / elliptic / tfinance / tsocial / comp')
     parser.add_argument('--emb_size', type=int, default=64)
@@ -89,7 +89,7 @@ def parse_args():
     parser.add_argument('--run_tag', type=str, default=None)
     add_save_args(parser)
     add_protocol_split_args(parser, early_stop=None)
-    return apply_tuned_hparams(parser.parse_args(), 'ImGSL', parser)
+    return apply_tuned_hparams(parser.parse_args(), 'IGSL', parser)
 
 
 def apply_dataset_defaults(args):
@@ -158,7 +158,7 @@ def _auprc(labels, prob):
 
 
 def train(args=None):
-    """Train ImGSL. ``args`` is an argparse Namespace (see ``parse_args``)."""
+    """Train IGSL. ``args`` is an argparse Namespace (see ``parse_args``)."""
     if args is None:
         args = parse_args()
     args = apply_dataset_defaults(args)
@@ -204,12 +204,12 @@ def train(args=None):
     eval_anchors = torch.randperm(n, generator=eval_gen)[:num_anchors].to(device)
 
     n_class = int(labels.max().item()) + 1
-    model = ImGSL(x.size(1), args.emb_size, len(rels), n_class=n_class, beta=args.beta,
+    model = IGSL(x.size(1), args.emb_size, len(rels), n_class=n_class, beta=args.beta,
                   epsilon=args.epsilon, heads=args.heads, tau_minus=args.tau_minus,
                   max_iter=args.max_iter, delta=args.delta,
                   remove_hetero=bool(args.remove_hetero)).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
-    print('ImGSL dataset={} nodes={} rels={} feat={} ({}) train={} (fraud {}) valid={} test={} '
+    print('IGSL dataset={} nodes={} rels={} feat={} ({}) train={} (fraud {}) valid={} test={} '
           'emb={} batch={} lr={} beta={} eps={} tau-={} k_r={} anchors={} heads={} max_iter={} '
           'alpha={} sampler={}'.format(
               args.dataset_str, n, rel_names, x.size(1), args.feat_norm,
@@ -301,7 +301,7 @@ def train(args=None):
     out_dir = None
     if not args.no_save:
         config = {k: v for k, v in vars(args).items()}
-        config['model'] = 'ImGSL'
+        config['model'] = 'IGSL'
         config['relations'] = rel_names
         config['best_valid_auprc'] = best_auc if best_auc >= 0 else None
         config['best_epoch'] = best_epoch
@@ -311,9 +311,9 @@ def train(args=None):
         config['oversample_k'] = ks
         config['num_anchors_used'] = num_anchors
         config['mean_structure_iterations'] = (iter_sum / max(iter_count, 1)).tolist()
-        out_dir = run_dir_from_args(args, 'ImGSL')
+        out_dir = run_dir_from_args(args, 'IGSL')
         save_run_outputs(
-            out_dir, 'ImGSL', config, split_info,
+            out_dir, 'IGSL', config, split_info,
             test_metrics, model=model, train_metrics=train_metrics,
             predictions=pred_test,
             probabilities=prob_test,
@@ -327,7 +327,7 @@ def train(args=None):
 
 
 def main():
-    run_guarded(train, parse_args(), 'ImGSL')
+    run_guarded(train, parse_args(), 'IGSL')
 
 
 if __name__ == '__main__':

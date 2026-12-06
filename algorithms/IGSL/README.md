@@ -1,7 +1,7 @@
-# ImGSL (IGSL)
+# IGSL
 
 ## Paper
-The ImGSL model (called IGSL in the paper) is proposed by the [paper](https://doi.org/10.1007/s10994-023-06464-0) below:
+The IGSL model is proposed by the [paper](https://doi.org/10.1007/s10994-023-06464-0) below:
 ```bibtex
 @article{ren2024improving,
   title={Improving fraud detection via imbalanced graph structure learning},
@@ -16,7 +16,7 @@ The ImGSL model (called IGSL in the paper) is proposed by the [paper](https://do
 
 ## Brief Introduction
 
-ImGSL targets two problems in fraud graphs: heterophily, because fraudsters connect to many normal users, and class imbalance. It combines four parts:
+IGSL targets two problems in fraud graphs: heterophily, because fraudsters connect to many normal users, and class imbalance. It combines four parts:
 
 - **Multi-relational class-balanced sampler** (Eqs. 2–3): under every relation, train nodes are drawn with probability `D_{r,v} / LF(y_v)`, the node's degree in that relation divided by its class frequency. Popular, minority-class nodes are therefore picked more often.
 - **Graph-independent embedding** (Eqs. 4–9): a linear label predictor gives soft class assignments `f`. Edges whose same-class probability `S_ij = f_i . f_j` falls below `tau-` are pruned in every relation. Optionally (see Note), edges between train nodes with different labels are removed, and train fraud centres are linked to their most similar train fraud nodes.
@@ -28,22 +28,22 @@ ImGSL targets two problems in fraud graphs: heterophily, because fraudsters conn
   - Iteration stops when `||K_t - K_{t-1}||_F^2 / ||K_t||_F^2 < delta`, or after `max_iter` steps.
 - **Embedding aggregation** (Eqs. 16–18): `ReLU([x_v, H_1, ..., H_R] W)` followed by a classifier. The loss is cross-entropy plus `alpha` times the label predictor's cross-entropy.
 
-**No official code was available.** This implementation follows the paper text (`reference/ImGSL.md`) and the two works it builds on: PC-GNN for the sampler, label predictor, mini-batch multi-relation aggregation and `alpha = 2`, and IDGL for anchor-based iterative graph learning.
+**No official code was available.** This implementation follows the paper text (`reference/IGSL.md`) and the two works it builds on: PC-GNN for the sampler, label predictor, mini-batch multi-relation aggregation and `alpha = 2`, and IDGL for anchor-based iterative graph learning.
 
 Against a naive implementation written directly from Eqs. 8–16 (Python sets per node, per-head cosine loops, dense diagonal matrices), it matches logits and all gradients to float32 precision. This holds in training mode (with oversampling and label-based edge removal), in evaluation mode, and when dynamic stopping fires. The sampler matches Eq. 2 exactly.
 
 ## Run
 
-From `algorithms/ImGSL/`:
+From `algorithms/IGSL/`:
 
 ```powershell
-python ImGSL_main.py --dataset yelpchi --gpu 0
-python ImGSL_main.py --dataset amazon --gpu 0
-python ImGSL_main.py --dataset elliptic --gpu 0
-python ImGSL_main.py --dataset tfinance --gpu 0
-python ImGSL_main.py --dataset tsocial --gpu 0
-python ImGSL_main.py --dataset comp --gpu 0
-python ImGSL_main.py --dataset amazon --remove_hetero 1 --oversample_ratio 0.5 --gpu 0   # paper-literal Eq. 9
+python IGSL_main.py --dataset yelpchi --gpu 0
+python IGSL_main.py --dataset amazon --gpu 0
+python IGSL_main.py --dataset elliptic --gpu 0
+python IGSL_main.py --dataset tfinance --gpu 0
+python IGSL_main.py --dataset tsocial --gpu 0
+python IGSL_main.py --dataset comp --gpu 0
+python IGSL_main.py --dataset amazon --remove_hetero 1 --oversample_ratio 0.5 --gpu 0   # paper-literal Eq. 9
 ```
 
 `--train_ratio` (default 0.4) shrinks only the train pool; valid/test stay 20/40.

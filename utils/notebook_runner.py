@@ -576,14 +576,14 @@ def run_dgagnn(dataset='yelpchi', download=True, **overrides):
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
 
-def _glhn_defaults(dataset, root):
+def _glhad_defaults(dataset, root):
     ddir = dataset_dir(root)
     ds = normalize_dataset(dataset)
     if ds == 'fdcompcn':
         ds = 'comp'
     if ds == 'yelp':
         ds = 'yelpchi'
-    from algorithms.GLHN.GLHN_main import DATASET_DEFAULTS
+    from algorithms.GLHAD.GLHAD_main import DATASET_DEFAULTS
     paper = DATASET_DEFAULTS.get(ds, DATASET_DEFAULTS['yelpchi'])
     return dict(
         dataset=ds,
@@ -610,21 +610,21 @@ def _glhn_defaults(dataset, root):
     )
 
 
-def run_glhn(dataset='yelpchi', download=True, **overrides):
-    """Train GLHN, save artifacts, zip the run folder, download on Colab."""
+def run_glhad(dataset='yelpchi', download=True, **overrides):
+    """Train GLHAD, save artifacts, zip the run folder, download on Colab."""
     root = repo_root()
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
-    from algorithms.GLHN.GLHN_main import train
+    from algorithms.GLHAD.GLHAD_main import train
 
-    params = _glhn_defaults(dataset, root)
-    params.update(tuned_params('GLHN', params.get('dataset_str') or params.get('dataset') or dataset))
+    params = _glhad_defaults(dataset, root)
+    params.update(tuned_params('GLHAD', params.get('dataset_str') or params.get('dataset') or dataset))
     params.update(overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['hid_dim'])
-    print('GLHN', params['dataset'], '->', params['save_dir'])
+    print('GLHAD', params['dataset'], '->', params['save_dir'])
     metrics, out_dir = train(argparse.Namespace(**params))
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
@@ -1241,14 +1241,14 @@ def run_gdn(dataset='yelpchi', download=True, **overrides):
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
 
-def _imgsl_defaults(dataset, root):
+def _igsl_defaults(dataset, root):
     ddir = dataset_dir(root)
     ds = normalize_dataset(dataset)
     if ds == 'fdcompcn':
         ds = 'comp'
     if ds == 'yelp':
         ds = 'yelpchi'
-    from algorithms.ImGSL.ImGSL_main import DATASET_DEFAULTS
+    from algorithms.IGSL.IGSL_main import DATASET_DEFAULTS
     paper = DATASET_DEFAULTS.get(ds, DATASET_DEFAULTS['yelpchi'])
     return dict(
         dataset=ds,
@@ -1283,21 +1283,21 @@ def _imgsl_defaults(dataset, root):
     )
 
 
-def run_imgsl(dataset='yelpchi', download=True, **overrides):
-    """Train ImGSL, save artifacts, zip the run folder, download on Colab."""
+def run_igsl(dataset='yelpchi', download=True, **overrides):
+    """Train IGSL, save artifacts, zip the run folder, download on Colab."""
     root = repo_root()
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
-    from algorithms.ImGSL.ImGSL_main import train
+    from algorithms.IGSL.IGSL_main import train
 
-    params = _imgsl_defaults(dataset, root)
-    params.update(tuned_params('ImGSL', params.get('dataset_str') or params.get('dataset') or dataset))
+    params = _igsl_defaults(dataset, root)
+    params.update(tuned_params('IGSL', params.get('dataset_str') or params.get('dataset') or dataset))
     params.update(overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['emb_size'])
-    print('ImGSL', params['dataset'], '->', params['save_dir'])
+    print('IGSL', params['dataset'], '->', params['save_dir'])
     metrics, out_dir = train(argparse.Namespace(**params))
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
