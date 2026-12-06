@@ -967,7 +967,7 @@ results/<Model>/<dataset>/seed<seed>_train<pct>/   # benchmark models (legacy mo
   split.npz         # train_idx, test_idx, y_train, y_test
   predictions.npz   # test predictions + probabilities
   checkpoint.pt     # {state_dict, config, model_name}
-  OOT.txt / OOM.txt # only when the run was stopped by the 4 h / 95 GB limit (then no other files)
+  OOT.txt / OOM.txt # only when the run was stopped by the 6 h / 110 GB limit (then no other files)
 ```
 
 | File              | Contents                                                                                                                    |
@@ -1150,7 +1150,7 @@ Every command below runs from the **repo root** with the venv active. On RunPod 
 | Training ratio | `0.1`, `0.2`, `0.3`, `0.4` (valid 20% / test 40% fixed) |
 | Seeds          | `123`, `1234`, `12345`, `123456`, `1234567` |
 | Output folder  | `results/<Model>/<dataset>/seed<seed>_train<pct>/`, for example `results/BWGNN/comp/seed123_train10/` |
-| Limits per run | 4 hours (otherwise `OOT.txt`) and 95 GB of GPU memory (otherwise `OOM.txt`) |
+| Limits per run | 6 hours (otherwise `OOT.txt`) and 110 GB of GPU memory (otherwise `OOM.txt`) |
 
 **Folder names are built automatically** from the model, dataset, seed and training ratio, so no two commands in the benchmark write to the same folder, across models too. You can run the command list from top to bottom without anything being overwritten. Dataset names are normalised (`YelpChi.mat` / `yelp` → `yelpchi`, `fdcompcn` → `comp`), so every model uses the same six dataset folder names. You don't need `--run_tag`. If you add one, it is appended (`seed123_train10_<tag>`). Running the *same* command twice reuses its folder, which the loops below avoid by skipping finished runs.
 
@@ -1162,13 +1162,13 @@ Every run is checked against two limits (`utils/run_guard.py`):
 
 | Limit | What happens | Exit code |
 | --- | --- | --- |
-| **OOT**: the run takes more than **4 hours** (wall clock from start, including data loading) | The run is stopped and `OOT.txt` is written to its run folder | `124` |
-| **OOM**: the run needs more than **95 GB of GPU memory** | PyTorch's allocator is capped at 95 GB (GiB). The first allocation past the cap stops the run and writes `OOM.txt` | `125` |
+| **OOT**: the run takes more than **6 hours** (wall clock from start, including data loading) | The run is stopped and `OOT.txt` is written to its run folder | `124` |
+| **OOM**: the run needs more than **110 GB of GPU memory** | PyTorch's allocator is capped at 110 GB (GiB). The first allocation past the cap stops the run and writes `OOM.txt` | `125` |
 
 - The status file's first line is just `OOT` or `OOM`. After it come the model, dataset, seed, training ratio, elapsed time, GPU, the error message (OOM) and the exact command.
 - A stopped run writes no other result files.
 - The loops below don't retry stopped runs. To retry one, delete its `OOT.txt` / `OOM.txt`. Starting the same run again also removes the old status file.
-- **GPU size matters for OOM.** The 95 GB criterion is exact only on a GPU with more than 95 GB, such as an H200 (141 GB) or B200 (180 GB). On a smaller GPU, for example an 80 GB A100/H100, the device itself is the limit: a run that needs 85 GB is marked OOM, and `OOM.txt` notes this.
+- **GPU size matters for OOM.** The 110 GB criterion is exact only on a GPU with more than 110 GB, such as an H200 (141 GB) or B200 (180 GB). On a smaller GPU, for example an 80 GB A100/H100, the device itself is the limit: a run that needs 85 GB is marked OOM, and `OOM.txt` notes this.
 - A process killed by the operating system for using too much **CPU RAM** cannot write a file. It shows up as `FAILED` in the loop.
 - For a quick test of the mechanism you can lower the limits, e.g. `GFW_TIME_LIMIT_HOURS=0.01` or `GFW_VRAM_LIMIT_GB=1`. Leave them unset for the benchmark.
 
@@ -1226,8 +1226,8 @@ for M in $MODELS GraphConsis; do for D in $DATASETS; do for R in $RATIOS; do for
   fi
   case $? in
     0)   ;;
-    124) echo "OOT: $M $D train=$R seed=$S (over 4 h, see $RUN/OOT.txt)" ;;
-    125) echo "OOM: $M $D train=$R seed=$S (over 95 GB GPU memory, see $RUN/OOM.txt)" ;;
+    124) echo "OOT: $M $D train=$R seed=$S (over 6 h, see $RUN/OOT.txt)" ;;
+    125) echo "OOM: $M $D train=$R seed=$S (over 110 GB GPU memory, see $RUN/OOM.txt)" ;;
     *)   echo "FAILED: $M $D train=$R seed=$S (see $LOG)" ;;
   esac
 done; done; done; done
@@ -1257,8 +1257,8 @@ foreach ($M in $Models) { foreach ($D in $Datasets) { foreach ($R in $Ratios) { 
     python "algorithms/$M/${M}_main.py" --dataset $D --data_prefix dataset/ --seed $S --train_ratio $R --gpu 0 *> $log
   }
   $code = $LASTEXITCODE
-  if ($code -eq 124)     { Write-Host "OOT: $M $D train=$R seed=$S (over 4 h, see $run/OOT.txt)" }
-  elseif ($code -eq 125) { Write-Host "OOM: $M $D train=$R seed=$S (over 95 GB GPU memory, see $run/OOM.txt)" }
+  if ($code -eq 124)     { Write-Host "OOT: $M $D train=$R seed=$S (over 6 h, see $run/OOT.txt)" }
+  elseif ($code -eq 125) { Write-Host "OOM: $M $D train=$R seed=$S (over 110 GB GPU memory, see $run/OOM.txt)" }
   elseif ($code -ne 0)   { Write-Host "FAILED: $M $D train=$R seed=$S (see $log)" }
 }}}}
 ```

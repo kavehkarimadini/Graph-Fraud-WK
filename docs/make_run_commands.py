@@ -48,8 +48,8 @@ def main():
     w('- Outputs: `results/<Model>/<dataset>/seed<seed>_train<pct>/`. The folder name is built from '
       'the arguments, so no two commands below share a folder and running the list from top to '
       'bottom never overwrites anything (`config.json` records `train_ratio` and `hparam_source`).')
-    w('- Limits per run: more than 4 hours stops the run and writes `OOT.txt` (exit code 124); more '
-      'than 95 GB of GPU memory stops it and writes `OOM.txt` (exit code 125), both in the run folder. '
+    w('- Limits per run: more than 6 hours stops the run and writes `OOT.txt` (exit code 124); more '
+      'than 110 GB of GPU memory stops it and writes `OOM.txt` (exit code 125), both in the run folder. '
       'Skip a command whose folder already has `metrics.json`, `OOT.txt` or `OOM.txt`.')
     w('')
     n_tune = sum(1 for m in models for d in DATASETS if not uses_paper_hparams(m, d))

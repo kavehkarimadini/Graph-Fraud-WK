@@ -1330,7 +1330,7 @@ def main():
 
     if args.all:
 
-        # One process per run, so an OOT stop (4 h limit) ends only that run.
+        # One process per run, so an OOT stop (6 h limit) ends only that run.
         for ratio in ALLOWED_TRAIN_RATIOS:
 
             for seed in ALLOWED_SEEDS:
