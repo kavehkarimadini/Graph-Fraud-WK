@@ -179,7 +179,6 @@ def train(args=None):
         prob_hist.append(val_prob.detach().cpu())
         if len(prob_hist) > 10:
             prob_hist = prob_hist[-10:]
-        model.update_super_mask(prob_hist)
 
         auc = _split_auprc(val_logits, labels, valid_idx)
         if auc is None:
@@ -187,10 +186,13 @@ def train(args=None):
         if auc > best_auc:
             best_auc = float(auc)
             best_epoch = epoch
+            # Save BEFORE the grouping buffer changes, so the checkpoint
+            # reproduces the predictions that earned this validation score.
             best_state = copy.deepcopy(model.state_dict())
             stop_steps = 1
         else:
             stop_steps += 1
+        model.update_super_mask(prob_hist)
         print('Epoch {:d} loss: {:.4f} valid AUPRC: {:.4f} (best {:.4f} @ {:d})'.format(
             epoch, loss.item(), float(auc), best_auc, best_epoch))
         if early_stop and stop_steps >= early_stop:

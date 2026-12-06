@@ -316,8 +316,13 @@ def scipy_to_dgl(adj, features, labels):
     return HomoGraph(coo.row, coo.col, np.asarray(features).shape[0], features, y.reshape(-1))
 
 
-def load_mat_homo_graph(path, relation):
-    """Full-label homogeneous graph from a CARE-GNN-style .mat (no split)."""
+def load_mat_homo_graph(path, relation, self_loops=False):
+    """Full-label homogeneous graph from a CARE-GNN-style .mat (no split).
+
+    ``relation`` is one key or a tuple of keys. Several keys are merged into
+    one binary adjacency (duplicate edges collapse). ``self_loops=True`` adds
+    one self-loop per node, as the released BWGNN does for YelpChi.
+    """
     if not os.path.isfile(path):
         raise FileNotFoundError(path)
     data = sio.loadmat(path)
@@ -327,9 +332,19 @@ def load_mat_homo_graph(path, relation):
     else:
         features = np.asarray(features)
     labels = np.array(data['label']).reshape(-1).astype(np.int64)
-    if relation not in data:
-        raise KeyError("Relation '{}' not in {}".format(relation, path))
-    return scipy_to_dgl(data[relation], features, labels)
+    keys = (relation,) if isinstance(relation, str) else tuple(relation)
+    for key in keys:
+        if key not in data:
+            raise KeyError("Relation '{}' not in {}".format(key, path))
+    if len(keys) == 1 and not self_loops:
+        return scipy_to_dgl(data[keys[0]], features, labels)
+    adj = sum((sp.csr_matrix(data[k]) for k in keys[1:]), sp.csr_matrix(data[keys[0]]))
+    if self_loops:
+        adj = adj.tolil()
+        adj.setdiag(1)
+    adj = sp.csr_matrix(adj)
+    adj.data[:] = 1
+    return scipy_to_dgl(adj, features, labels)
 
 
 ELLIPTIC_CSV_NAMES = (

@@ -173,7 +173,7 @@ class DGAGNN(nn.Module):
         h_proj = h_proj.permute(0, 2, 1, 3).contiguous().view(-1, s_len, self.n_hidden)
         x_proj = self.W_x(x).view(n, self.n_head, self.n_hidden, 1).reshape(-1, self.n_hidden, 1)
         attn = F.softmax(torch.bmm(h_proj, x_proj), dim=1).transpose(1, 2)
-        h_rep = h_stack.repeat(self.n_head, 1, 1)
+        h_rep = h_stack.repeat_interleave(self.n_head, dim=0)  # node-major, matches attn order
         weighted = torch.bmm(attn, h_rep).squeeze(1)
         h = weighted.view(n, -1)
         return self.final_fc_layer(h), emb_out

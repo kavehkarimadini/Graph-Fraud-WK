@@ -76,7 +76,9 @@ def load_bwgnn_graph(args):
     if ds in ('tfinance', 'tsocial'):
         return load_tgraph_dgl(ds, prefix=prefix)
     if ds in ('yelp', 'yelpchi'):
-        return load_mat_homo_graph(os.path.join(prefix, 'YelpChi.mat'), 'net_rur')
+        # Released BWGNN (homo): all three relations merged, plus one self-loop per node.
+        return load_mat_homo_graph(os.path.join(prefix, 'YelpChi.mat'),
+                                   ('net_rur', 'net_rsr', 'net_rtr'), self_loops=True)
     if ds == 'amazon':
         return load_mat_homo_graph(os.path.join(prefix, 'Amazon.mat'), 'homo')
     if ds in ('elliptic', 'elliptic_bitcoin', 'elliptic_bitcoin_dataset'):
@@ -120,8 +122,13 @@ def train(args=None):
 
     graph = load_bwgnn_graph(args)
     labels_np = graph.ndata['label'].cpu().numpy()
+    # Amazon: nodes 0..3304 have no fraud labels. They stay in the graph as
+    # neighbours but are never split into train/valid/test (as CARE-GNN does).
+    index = None
+    if args.dataset.lower() == 'amazon':
+        index = np.arange(3305, labels_np.shape[0], dtype=np.int64)
     train_np, valid_np, test_np, discarded_np, split_info = protocol_split(
-        labels_np, train_ratio=train_ratio, seed=args.seed)
+        labels_np, train_ratio=train_ratio, seed=args.seed, indices=index)
 
     graph = graph.to(device)
     features = graph.ndata['feature']

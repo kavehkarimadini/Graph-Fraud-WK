@@ -91,7 +91,7 @@ SPACES = {
         learning_rate=[1e-3, 5e-3, 1e-2], weight_decay=[1e-4, 1e-3, 1e-2]),
     'PCGNN': dict(
         emb_size=[32, 64, 128], rho=[0.3, 0.5, 0.7], alpha=[1.0, 2.0, 4.0],
-        thres=[0.4, 0.5], batch_size=BATCH,
+        batch_size=BATCH,   # 'thres' (hard cutoff) cannot change validation AP, so not searched
         learning_rate=[1e-3, 5e-3, 1e-2, 5e-2], weight_decay=[1e-4, 5e-4, 1e-3]),
     'PMP': dict(                                                # PMP App. D.4 search ranges
         hid_dim=[32, 64, 128, 256, 512], dropout=[0.0, 0.2, 0.4, 0.6, 0.8],
