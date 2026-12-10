@@ -1674,6 +1674,51 @@ def run_apf(dataset='yelpchi', download=True, **overrides):
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
 
+def _gfgad_defaults(dataset, root):
+    ds = _canonical_runner_dataset(dataset)
+    from algorithms.GFGAD.GFGAD_main import DATASET_DEFAULTS
+    paper = DATASET_DEFAULTS.get(ds, DATASET_DEFAULTS['amazon'])
+    params = dict(
+        dataset=ds,
+        train_ratio=0.4,
+        noise_dim=100,
+        gen_hidden=128,
+        dropout=0.0,
+        no_gnf=False,
+        no_disc=False,
+        feat_norm='standard',
+        gpu='0',
+        seed=123,
+        data_prefix=str(dataset_dir(root)) + os.sep,
+        save_dir=str(notebook_runs_dir(root)),
+        test_size=None,
+        no_save=False,
+        run_tag=None,
+    )
+    params.update(paper)
+    return params
+
+
+def run_gfgad(dataset='amazon', download=True, **overrides):
+    """Train GFGAD, save artifacts, zip the run folder, download on Colab."""
+    root = repo_root()
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from algorithms.GFGAD.GFGAD_main import train
+
+    params = _gfgad_defaults(dataset, root)
+    params.update(tuned_params('GFGAD', params['dataset']))
+    params.update(overrides)
+    if not params.get('run_tag'):
+        params['run_tag'] = make_run_tag(
+            epochs=params['epochs'], learning_rate=params['learning_rate'],
+            hid_dim=params['hidden'], lam=params['lam'])
+    print('GFGAD', params['dataset'], '->', params['save_dir'])
+    metrics, out_dir = train(argparse.Namespace(**params))
+    zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
+    return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
+
+
 def zip_all_notebook_runs(root=None, download=True):
     """Zip the entire notebook_runs/ tree (every model/dataset/run)."""
     runs = notebook_runs_dir(root)

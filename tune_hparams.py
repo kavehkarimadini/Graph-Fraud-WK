@@ -64,6 +64,7 @@ MODELS = {
     'DGAGNN': ('_dgagnn_defaults', 'algorithms.DGAGNN.DGAGNN_main'),
     'FRAUDRE': ('_fraudre_defaults', 'algorithms.FRAUDRE.FRAUDRE_main'),
     'GDN': ('_gdn_defaults', 'algorithms.GDN.GDN_main'),
+    'GFGAD': ('_gfgad_defaults', 'algorithms.GFGAD.GFGAD_main'),
     'GGCN': ('_ggcn_defaults', 'algorithms.GGCN.GGCN_main'),
     'GHRN': ('_ghrn_defaults', 'algorithms.GHRN.GHRN_main'),
     'GLHAD': ('_glhad_defaults', 'algorithms.GLHAD.GLHAD_main'),

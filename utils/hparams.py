@@ -87,6 +87,11 @@ PAPER_EVALUATED = {
         datasets={'yelpchi', 'amazon'},
         source='FRAUDRE (ICDM 2021) Sec. V-A3: embedding 64, 2 layers, batch 256 / 1024, '
                'lr 0.1 (Amazon) / 0.001 (YelpChi).'),
+    'GFGAD': dict(
+        datasets={'amazon'},
+        source='GFGAD (TPAMI 2026) Sec. VI-D: 2-layer GCNs with 128 hidden units, alpha 1, '
+               'lambda 0.5, eta 1/n_ab, Adam lr 1e-3, 50 epochs, 50 D-steps (Amazon homo, '
+               '40% training data).'),
     # Paper not in paper/papers-to-read: tuned on every dataset.
     'GDN': dict(datasets=set(), source='GDN paper not in paper/papers-to-read.'),
     'GGCN': dict(

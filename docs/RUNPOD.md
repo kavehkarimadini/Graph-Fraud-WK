@@ -133,7 +133,7 @@ Do **not** run a plain `pip install torch` from PyPI afterward — it can replac
 
 ## 7. Full benchmark: tune, then train every model
 
-The benchmark is 24 models (including PMP, SEC-GFD and APF) × 6 datasets × 4 training ratios (`0.1 0.2 0.3 0.4`) × 5 seeds (`123 1234 12345 123456 1234567`), 2,880 runs. Training does **not** tune by itself: a model on a dataset its paper did not evaluate needs `configs/tuned/<Model>/<dataset>.json`, otherwise it trains with untuned defaults (and warns). So run step 7.2 before 7.3. Every command below runs from the **repo root** with the venv active (section 6). The full explicit list (one line per run) is in [`docs/RUN_COMMANDS.md`](RUN_COMMANDS.md); background on the policy is in the root `README.md` ("Hyperparameter Policy", "Running the Full Benchmark").
+The benchmark is 25 models (including PMP, SEC-GFD, APF and GFGAD) × 6 datasets × 4 training ratios (`0.1 0.2 0.3 0.4`) × 5 seeds (`123 1234 12345 123456 1234567`), 3,000 runs. Training does **not** tune by itself: a model on a dataset its paper did not evaluate needs `configs/tuned/<Model>/<dataset>.json`, otherwise it trains with untuned defaults (and warns). So run step 7.2 before 7.3. Every command below runs from the **repo root** with the venv active (section 6). The full explicit list (one line per run) is in [`docs/RUN_COMMANDS.md`](RUN_COMMANDS.md); background on the policy is in the root `README.md` ("Hyperparameter Policy", "Running the Full Benchmark").
 
 **Do not add hyperparameter flags** (`--learning_rate`, `--hid_dim`, ...): explicit flags override the paper / tuned values.
 
@@ -145,7 +145,7 @@ The benchmark is 24 models (including PMP, SEC-GFD and APF) × 6 datasets × 4 t
 
 Details are in the root `README.md` ("Time and memory limits").
 
-**Folder names.** Every run writes to `results/<Model>/<dataset>/seed<seed>_train<pct>/`, built from its arguments. All 2,880 commands map to different folders, so running them from top to bottom, model after model, never overwrites anything.
+**Folder names.** Every run writes to `results/<Model>/<dataset>/seed<seed>_train<pct>/`, built from its arguments. All 3,000 commands map to different folders, so running them from top to bottom, model after model, never overwrites anything.
 
 ### 7.1 Check data and start tmux
 
@@ -158,7 +158,7 @@ tmux new -s bench                       # detach: Ctrl-b d, reattach: tmux attac
 
 T-Social (5.8M nodes) needs a large-memory GPU; run it on its own pod if needed (`--skip_dataset tsocial` / `DATASETS=...` below).
 
-### 7.2 Hyperparameter tuning (78 pairs, once)
+### 7.2 Hyperparameter tuning (83 pairs, once)
 
 ```bash
 python tune_hparams.py --list                    # TUNE = still to do
@@ -183,7 +183,7 @@ Finished runs (`metrics.json`) and stopped runs (`OOT.txt` / `OOM.txt`) are skip
 
 ```bash
 mkdir -p logs
-MODELS="AMNet APF BSL BWGNN CAREGNN CGNN CIEGAD COFRAUD DGAGNN FRAUDRE GDN GGCN GHRN GLHAD H2FDetector H2IDE IGSL PCGNN PMP SEC_GFD SparseGAD SplitGNN TAM"
+MODELS="AMNet APF BSL BWGNN CAREGNN CGNN CIEGAD COFRAUD DGAGNN FRAUDRE GDN GFGAD GGCN GHRN GLHAD H2FDetector H2IDE IGSL PCGNN PMP SEC_GFD SparseGAD SplitGNN TAM"
 DATASETS="yelpchi amazon tfinance tsocial elliptic comp"
 RATIOS="0.1 0.2 0.3 0.4"
 SEEDS="123 1234 12345 123456 1234567"

@@ -68,6 +68,11 @@ SPACES = {
     'GDN': dict(
         emb_size=[32, 64, 128], topk=[5, 10, 20], beta=[0.05, 0.1, 0.5],
         batch_size=BATCH, learning_rate=[1e-3, 5e-3, 1e-2], weight_decay=[1e-4, 1e-3, 1e-2]),
+    'GFGAD': dict(                                              # GFGAD Sec. VII-D ranges
+        alpha=[0.25, 0.5, 0.75, 1.0], lam=[0.3, 0.5, 0.6, 0.7, 0.8, 1.0],
+        eta_scale=[0.5, 1.0, 2.0], gnf_layers=[1, 2, 3, 5], hidden=[64, 128],
+        d_steps=[10, 25, 50], t_steps=[10, 25, 50],
+        learning_rate=[1e-3, 5e-3, 1e-2], weight_decay=[0.0, 1e-5, 1e-4]),
     'GGCN': dict(
         nlayers=[1, 2, 3], hidden=HIDDEN, dropout=[0.0, 0.2, 0.5],
         decay_rate=[0.5, 1.0, 1.5], exponent=[2.0, 3.0],
@@ -133,6 +138,7 @@ DATASET_OVERRIDES = {
         'COFRAUD': dict(hidden=[16, 32], n_heads=[2, 4]),
         'DGAGNN': dict(n_hidden=[16, 32, 64]),
         'GDN': dict(topk=[2, 3, 5], emb_size=[32, 64]),           # 10 features
+        'GFGAD': dict(hidden=[32, 64], gnf_layers=[1, 2], d_steps=[5, 10], t_steps=[5, 10]),
         'GGCN': dict(hidden=[10, 16, 32], nlayers=[1, 2]),
         'GHRN': dict(hid_dim=[10, 16, 32]),
         'GLHAD': dict(hid_dim=[10, 16, 32]),

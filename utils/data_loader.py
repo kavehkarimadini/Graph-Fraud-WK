@@ -757,6 +757,42 @@ def load_dga_arrays(name='yelpchi', prefix=None):
     return features, labels, relations, labeled_from
 
 
+def load_homo_arrays(name='yelpchi', prefix=None):
+    """Features, labels, edges of the homogeneous graph and the first labeled index (APF / GFGAD).
+
+    As in GADBench: the 'homo' union for YelpChi / Amazon (and FDCompCN), the single graph of
+    T-Finance / T-Social / Elliptic (labeled transactions only). Amazon labeled nodes start at
+    index 3305. Edges are returned as stored (not symmetrised or de-duplicated).
+    """
+    ds = os.path.basename(str(name)).lower().replace('.zip', '').replace('.mat', '').replace('.dgl', '')
+    labeled_from = None
+    if ds in ('yelp', 'yelpchi', 'amazon'):
+        data = sio.loadmat(_resolve_mat_path('Amazon.mat' if ds == 'amazon' else 'YelpChi.mat',
+                                             prefix=prefix))
+        features = data['features']
+        features = np.asarray(features.todense()) if sp.issparse(features) else np.asarray(features)
+        labels = np.asarray(data['label']).reshape(-1)
+        coo = sp.coo_matrix(data['homo'])
+        src, dst = coo.row, coo.col
+        if ds == 'amazon':
+            labeled_from = 3305
+    elif ds in ('tfinance', 'tsocial'):
+        features, labels, src, dst = load_tgraph_arrays(ds, prefix=prefix)
+    elif is_elliptic_name(name) or ds in ('elliptic', 'elliptic_bitcoin', 'elliptic_bitcoin_dataset'):
+        features, labels, src, dst = load_elliptic_arrays(prefix=prefix)
+    elif is_comp_name(name) or ds in ('comp', 'fdcompcn'):
+        data = load_comp_arrays('comp', prefix=prefix)
+        features, labels = data['features'], data['labels']
+        rels = {rel: (s, d) for rel, s, d in data['relations']}
+        src, dst = rels['homo'] if 'homo' in rels else data['relations'][0][1:]
+    else:
+        raise ValueError("Unknown dataset '{}'. Use yelpchi, amazon, elliptic, tfinance, "
+                         "tsocial, or comp.".format(name))
+    return (np.ascontiguousarray(features, dtype=np.float32),
+            np.ascontiguousarray(labels, dtype=np.int64),
+            np.asarray(src, dtype=np.int64), np.asarray(dst, dtype=np.int64), labeled_from)
+
+
 def load_example_semi(test_size=0.2, seed=48):
     features = np.array([[1, 1, 0, 0, 0, 0, 0],
                          [0, 0, 1, 0, 0, 0, 0],

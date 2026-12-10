@@ -24,8 +24,6 @@ import sys
 import time
 
 import numpy as np
-import scipy.io as sio
-import scipy.sparse as sp
 import torch
 import torch.nn.functional as F
 from sklearn.metrics import average_precision_score
@@ -35,9 +33,7 @@ from algorithms.APF.APF import (
     APF, ChebNetII, DualDGI, build_finetuner, chebyshev_basis, cheb_operator,
     mrq_star_mean_matrix, node_norm_signal, simple_undirected_edges,
 )
-from utils.data_loader import (
-    _resolve_mat_path, is_comp_name, load_comp_arrays, load_elliptic_arrays, load_tgraph_arrays,
-)
+from utils.data_loader import load_homo_arrays
 from utils.evaluation import compute_classification_metrics, run_dir_from_args, save_run_outputs
 from utils.hparams import apply_tuned_hparams, canonical_dataset
 from utils.run_guard import run_guarded
@@ -129,41 +125,6 @@ def apply_dataset_defaults(args):
             setattr(args, key, value)
     args.dataset_str = ds
     return args
-
-
-def load_apf_arrays(dataset, prefix):
-    """Features, labels, edges (homogeneous graph) and the first labeled index.
-
-    GADBench (the paper's data) uses the homogeneous graphs: the 'homo' union for YelpChi /
-    Amazon, the single graph of T-Finance / T-Social / Elliptic. FDCompCN uses its 'homo'
-    relation. Elliptic keeps the labeled transactions, as every other model in the toolbox.
-    """
-    ds = canonical_dataset(dataset)
-    labeled_from = None
-    if ds in ('yelpchi', 'amazon'):
-        data = sio.loadmat(_resolve_mat_path('YelpChi.mat' if ds == 'yelpchi' else 'Amazon.mat',
-                                             prefix=prefix))
-        features = data['features']
-        features = np.asarray(features.todense()) if sp.issparse(features) else np.asarray(features)
-        labels = np.asarray(data['label']).reshape(-1)
-        coo = sp.coo_matrix(data['homo'])
-        src, dst = coo.row, coo.col
-        if ds == 'amazon':
-            labeled_from = 3305
-    elif ds in ('tfinance', 'tsocial'):
-        features, labels, src, dst = load_tgraph_arrays(ds, prefix=prefix)
-    elif ds == 'elliptic':
-        features, labels, src, dst = load_elliptic_arrays(prefix=prefix)
-    elif ds == 'comp' or is_comp_name(dataset):
-        data = load_comp_arrays('comp', prefix=prefix)
-        features, labels = data['features'], data['labels']
-        rels = {name: (s, d) for name, s, d in data['relations']}
-        src, dst = rels['homo'] if 'homo' in rels else data['relations'][0][1:]
-    else:
-        raise ValueError("Unknown dataset '{}'. Use yelpchi, amazon, elliptic, tfinance, "
-                         "tsocial, or comp.".format(dataset))
-    return (np.ascontiguousarray(features, dtype=np.float32),
-            np.ascontiguousarray(labels, dtype=np.int64), src, dst, labeled_from)
 
 
 def transform_features(x, mode):
@@ -277,7 +238,7 @@ def train(args=None):
     set_seed(args.seed)
     device = get_device(args.gpu)
 
-    features, labels_np, src, dst, labeled_from = load_apf_arrays(args.dataset, args.data_prefix)
+    features, labels_np, src, dst, labeled_from = load_homo_arrays(args.dataset, prefix=args.data_prefix)
     n = int(features.shape[0])
     index = np.arange(labeled_from, n, dtype=np.int64) if labeled_from is not None else None
     train_np, valid_np, test_np, discarded_np, split_info = protocol_split(
