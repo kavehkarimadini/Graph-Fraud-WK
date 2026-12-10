@@ -33,5 +33,6 @@ Defaults match the paper table for architecture (`gamma=0.8`, `C=3`, `K=2`, `int
 
 ## Note
 
+- **Filter bank fixed against the release.** In the released `model.py`, the three filter loops do not reset their input between filters, so filter k is applied to features already propagated by filters 0..k-1. Here every Beta wavelet filters the layer input, as in Eq. 11 (and in BWGNN, which builds one filter per `PolyConv`). With `C=1` the release's second filter computes `L^2 x` instead of `L x`. Results therefore differ from the released implementation.
 - Requires `sympy`. FDCompCN is read from `dataset/comp.dgl` without importing DGL.
 - Amazon drops feature column 19 and trains only on labeled nodes (index >= 3305), matching the official script.

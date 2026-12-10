@@ -55,8 +55,11 @@ def parse_args():
                         help='Intra/inter module layers (paper: 2).')
     parser.add_argument('--n_heads', type=int, default=None,
                         help='Attention heads (official: 8; paper equations are single-head).')
+    parser.add_argument('--relation_init', type=str, default='onehot', choices=['onehot', 'learned'],
+                        help="First-layer relation input: 'onehot' (paper Sec. 3.3) or free "
+                             "learned vectors of size --relation_dim (official code).")
     parser.add_argument('--relation_dim', type=int, default=16,
-                        help='Relation embedding size (official: 16; paper uses one-hot).')
+                        help="Relation embedding size for --relation_init learned (official: 16).")
     parser.add_argument('--relation_hidden', type=int, default=16,
                         help='Relation MLP hidden size (official: 16).')
     parser.add_argument('--dropout', type=float, default=0.5)
@@ -177,7 +180,8 @@ def train(args=None):
         n_layers=args.n_layers, n_heads=args.n_heads, n_class=n_class,
         dropout=args.dropout, negative_slope=args.negative_slope,
         residual=bool(args.residual),
-        use_inter=not args.no_inter, use_fusion=not args.no_fusion).to(device)
+        use_inter=not args.no_inter, use_fusion=not args.no_fusion,
+        relation_init=getattr(args, 'relation_init', 'onehot')).to(device)
     optimizer = torch.optim.Adam(
         model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
     print('COFRAUD dataset={} nodes={} edges={} rels={} feat={} ({}) train={} valid={} test={} '
@@ -216,7 +220,7 @@ def train(args=None):
             best_auc = float(auc)
             best_epoch = epoch
             best_state = copy.deepcopy(model.state_dict())
-            stop_steps = 1
+            stop_steps = 0
         else:
             stop_steps += 1
         print('Epoch {:d} loss: {:.4f} valid AUPRC: {:.4f} (best {:.4f} @ {:d})'.format(

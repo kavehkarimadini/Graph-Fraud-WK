@@ -43,7 +43,7 @@ python IGSL_main.py --dataset elliptic --gpu 0
 python IGSL_main.py --dataset tfinance --gpu 0
 python IGSL_main.py --dataset tsocial --gpu 0
 python IGSL_main.py --dataset comp --gpu 0
-python IGSL_main.py --dataset amazon --remove_hetero 1 --oversample_ratio 0.5 --gpu 0   # paper-literal Eq. 9
+python IGSL_main.py --dataset amazon --remove_hetero 0 --oversample_ratio 0 --gpu 0   # without the Eq. 9 refinement
 ```
 
 `--train_ratio` (default 0.4) shrinks only the train pool; valid/test stay 20/40.
@@ -61,7 +61,8 @@ Ablations as in the paper:
   - batch 256 with `epsilon 0.5` on Amazon, batch 1024 with `epsilon 0` on YelpChi.
 
   Other datasets use the YelpChi setting, except FDCompCN, which uses batch 256. The paper's `lambda/2 ||theta||^2` term is the optimiser's weight decay. Training validates every epoch, stops after 30 epochs without improvement (T-Social: 50 epochs, patience 10), and restores the best validation-AUPRC checkpoint.
-- **Label-dependent edits of Eq. 9 are off by default.** They are removing edges between train nodes with different labels, and linking every train fraud centre to its `k_r` most similar train fraud nodes (`k_r` = half the average fraud degree under relation `r`). These edits can only reach training centres, because test labels are unknown. Training neighbourhoods therefore become much more homophilous than test ones, and the classifier learns a pattern that test nodes never show. In smoke runs, `--remove_hetero 1 --oversample_ratio 0.5` gave Amazon test AUROC about 0.89, versus 0.967 without them after 40 epochs, and YelpChi about 0.77 versus 0.895 after 15 epochs. Both flags restore the paper-literal behaviour, and the oversampling ratio can be set to any value.
+- **Label-dependent edits of Eq. 9 are on by default, as in the paper.** They remove edges between training nodes with different labels, and link every training fraud centre to its `k_r` most similar training fraud nodes (`k_r` = half the average fraud degree under relation `r`; the paper sets tau+ from this top-k distance). Only training labels are used, so the edits reach training centres only, and training neighbourhoods become more homophilous than test ones. `--remove_hetero 0 --oversample_ratio 0` switches them off. On datasets outside the paper both are part of the validation search.
+- **Amazon batch size.** Sec. 5.3 gives 256 for the main experiments, while the sensitivity study (Sec. 5.8.1) says the final choice was 512. The main-experiment value 256 is used.
 - **Features** are standardised on every dataset. PC-GNN-style row normalisation (`--feat_norm row`) did worse on Amazon (test AUROC 0.942 versus 0.967) and much worse on YelpChi.
 - **Choices the paper leaves open:**
   - `Aggr` on the refined graph is a mean over neighbours, with the self-loop included.

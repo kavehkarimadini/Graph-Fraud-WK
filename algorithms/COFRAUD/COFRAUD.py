@@ -129,8 +129,9 @@ class COFRAUDLayer(nn.Module):
             coef = (alpha * scale).unsqueeze(-1)  # (E, H, 1)
             msg = coef * z[nbr]
             agg = z.new_zeros(n, self.n_heads, self.hidden).index_add_(0, seg, msg)
+            # Eq. 5 keeps the signed sum: tanh coefficients in [-1, 1] carry both the
+            # low-frequency (similarity) and high-frequency (difference) parts, so no ReLU here.
             agg = agg.reshape(n, self.n_heads * self.hidden)
-            agg = F.relu(agg)
 
         if self.residual:
             lam = torch.sigmoid(self.lambda_logit)
@@ -192,7 +193,10 @@ class RelationFusing(nn.Module):
         ``V`` / ``U``: lists of (H, D, D) / (H, Rhid, D).
         """
         if len(node_feats) == 1:
-            return node_feats[0]
+            # Eq. 9 gives weight 1 to the only relation; Eq. 10 still applies V_r.
+            h = node_feats[0].view(-1, self.n_heads, self.hidden)
+            out = self.dropout(torch.einsum('nhd,hdf->nhf', h, V[0]))
+            return out.reshape(-1, self.n_heads * self.hidden)
 
         n_rel = len(node_feats)
         # (R, N, H, D)
@@ -217,7 +221,7 @@ class COFRAUD(nn.Module):
     def __init__(self, in_dim, n_relations, hidden=32, relation_dim=16,
                  relation_hidden=16, n_layers=2, n_heads=8, n_class=2,
                  dropout=0.5, negative_slope=0.2, residual=True,
-                 use_inter=True, use_fusion=True):
+                 use_inter=True, use_fusion=True, relation_init='onehot'):
         super().__init__()
         self.n_relations = n_relations
         self.hidden = hidden
@@ -228,11 +232,18 @@ class COFRAUD(nn.Module):
         self.use_fusion = use_fusion
         self.out_dim = n_heads * hidden
 
-        # Learnable relation embeddings (paper: one-hot; official: free vectors).
-        self.relation_embedding = nn.ParameterList([
-            nn.Parameter(torch.empty(relation_dim))
-            for _ in range(n_relations)
-        ])
+        # First-layer relation representations: one-hot (paper Sec. 3.3) or free learned
+        # vectors (``relation_init='learned'``, as in the authors' code).
+        self.relation_init = relation_init
+        if relation_init == 'onehot':
+            relation_dim = n_relations
+            self.register_buffer('relation_onehot', torch.eye(n_relations))
+            self.relation_embedding = nn.ParameterList()
+        else:
+            self.relation_embedding = nn.ParameterList([
+                nn.Parameter(torch.empty(relation_dim))
+                for _ in range(n_relations)
+            ])
         self.projection = nn.Linear(in_dim, n_heads * hidden)
 
         layers = []
@@ -287,7 +298,10 @@ class COFRAUD(nn.Module):
         # Same projected features under every relation at the first layer.
         h0 = self.projection(x)
         h_per_rel = [h0 for _ in range(self.n_relations)]
-        rel_embs = [emb for emb in self.relation_embedding]
+        if self.relation_init == 'onehot':
+            rel_embs = [self.relation_onehot[r] for r in range(self.n_relations)]
+        else:
+            rel_embs = [emb for emb in self.relation_embedding]
 
         for layer in self.layers:
             if self.use_inter:

@@ -23,7 +23,7 @@ def train_cmd(model, ds, ratio, seed):
     common = '--seed {} --train_ratio {} --gpu 0'.format(seed, ratio)
     if model == 'GraphConsis':
         return ('python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ '
-                '--file_name {} --sigmoid --epochs 500 {}'.format(GRAPHCONSIS_FILE[ds], common))
+                '--file_name {} --epochs 500 {}'.format(GRAPHCONSIS_FILE[ds], common))
     return 'python algorithms/{m}/{m}_main.py --dataset {d} --data_prefix dataset/ {c}'.format(
         m=model, d=ds, c=common)
 

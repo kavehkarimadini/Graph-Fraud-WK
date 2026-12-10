@@ -11,6 +11,8 @@ from torch_geometric.utils import from_scipy_sparse_matrix
 import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
 from utils.split import protocol_split
+
+AMAZON_LABELED_FROM = 3305
 from utils.data_loader import (
     AMAZON_RELATIONS, YELPCHI_RELATIONS, is_comp_name, is_elliptic_name,
     load_comp_pyg, load_elliptic_pyg, load_tgraph_pyg,
@@ -76,8 +78,13 @@ def load_data(prefix='../../dataset/', file_name='YelpChi.mat', relations=None,
         y = torch.tensor(truelabels, dtype=torch.long)
 
     labels_np = y.detach().cpu().numpy() if torch.is_tensor(y) else np.asarray(y)
+    # Amazon: users 0-3304 have no ground-truth label (stored as 0). They stay in the graph
+    # but are never supervised, as in every other runner (labeled_from = 3305).
+    index = None
+    if 'amazon' in os.path.basename(str(file_name)).lower():
+        index = np.arange(AMAZON_LABELED_FROM, labels_np.shape[0], dtype=np.int64)
     train_idx, valid_idx, test_idx, discarded_idx, split_info = protocol_split(
-        labels_np, train_ratio=train_ratio, seed=seed)
+        labels_np, train_ratio=train_ratio, seed=seed, indices=index)
     train_idx_t = torch.tensor(np.asarray(train_idx), dtype=torch.long)
     valid_idx_t = torch.tensor(np.asarray(valid_idx), dtype=torch.long)
     test_idx_t = torch.tensor(np.asarray(test_idx), dtype=torch.long)

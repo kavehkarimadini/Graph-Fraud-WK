@@ -47,6 +47,9 @@ python GGCN_main.py --dataset comp --gpu 0
 
 ## Note
 
+- **At least 2 layers.** The model needs `nlayers >= 2`; the search space uses 2 or 3 layers (T-Social: 2).
+- **Self-loops.** Self-loops already present in the input are removed before `A + I`, so every node has exactly one unit self-loop.
+- **Numerical stability.** The cosine norms are clamped before the square root, so an all-zero row gives a finite gradient.
 - Reference hyperparameters (`full-supervised.py`): Adam lr `0.01`, up to 1500 epochs with patience 100, `decay_rate 1.0`, `exponent 3.0`, degree correction and signed messages on. The reference tunes layers / hidden size / dropout / weight decay per benchmark (`table_1_GGCN.sh`). All fraud datasets use its Squirrel setting (2 layers, hidden 32, dropout 0.5, weight decay `4e-3`), the largest heterophilous benchmark in the paper. T-Social uses 500 epochs with patience 50 for full-batch training on 5.8M nodes.
 - GGCN is a homogeneous model. Every dataset uses the binary union of its relations (`--relation` selects a single one), with self-loops added by the normalisation, as in `sys_normalized_adjacency`. Signed attention skips self-loops, as in the reference (`e - diag(e)`). The node's own message enters through the third mixing weight.
 - The reference row-normalises features (`preprocess_features`), which suits its bag-of-words benchmarks. On the fraud datasets it destroys the scale of numeric features (YelpChi valid AUROC about 0.6 versus about 0.8 with standardisation), so features are standardised by default. `--feat_norm row` restores the reference behaviour and falls back to standard scaling when features are negative.

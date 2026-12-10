@@ -48,10 +48,13 @@ Ablations as in the paper:
 
 ## Note
 
+- **Signed aggregation (Eq. 5).** The neighbour sum with `tanh` coefficients in [-1, 1] is kept signed: no ReLU is applied before the residual, so negative (high-frequency, difference) messages survive. An earlier version applied a ReLU here.
+- **One-hot relation inputs (Sec. 3.3).** The first-layer relation representations are one-hot vectors of the relation type (`--relation_init onehot`, default). `--relation_init learned` uses free learned vectors of size `--relation_dim`, as in the authors' script.
+- **Single-relation graphs** (T-Finance, T-Social, Elliptic): Eq. 9 gives the only relation weight 1, and Eq. 10 still applies `V_r`, so the output is `V_r h'`. Inter-relation crossing (Eqs. 7-8) is the identity with one relation.
+- **Settings sources.** Hidden 32 and 2 layers are supported by Table 3. The 8 heads, lr 0.02, weight decay 0 and 500 epochs come from the authors' training script (not stated in the paper; the script is not in `reference/`). The T-Social values (4 heads, 200 epochs, patience 20) are resource-driven reductions, not author settings.
 - **Paper settings** (Sec. 4): training ratios 10% / 40%; remaining split valid:test 1:2; select by max valid **F1** in the paper (this toolbox selects by valid **AUROC**); metrics AUC / macro-Rec / macro-F1; 2 layers, hidden 32; Amazon and Yelp only in the paper; CE loss; batch 1024 mentioned for timing.
 - **From the official script** (documented defaults): 8 heads, relation embedding / hidden 16, dropout 0.5, residual on, Adam lr `0.02`, weight decay `0`, 500 epochs, patience 50. T-Social uses 4 heads / 200 epochs / patience 20.
 - **Training** is full-batch over all relations (official uses neighbour sampling + batch 1280). Validation AUPRC selects the checkpoint; predictions use threshold `0.5` (`--thres`).
-- Relation embeddings are learnable vectors of size `--relation_dim` (default 16), not fixed one-hots; the paper initialises with one-hot encodings of relation type.
 - **Smoke tests** (CPU, reduced `hidden=16` / `n_heads=2`): Amazon reached test AUROC **0.963** / AUPRC **0.876** / Macro-F1 **0.909** after 10 epochs (paper Table 2 @ 40%: 97.21 / Rec 89.08 / F1 91.53). YelpChi reached test AUROC **0.810** / AUPRC **0.489** / Macro-F1 **0.661** after 15 epochs and was still climbing (paper: 91.52 / 79.70 / 79.71)—short of a full 500-epoch 8-head run.
 - Amazon splits only labeled nodes (`index >= 3305`); unlabeled users stay in the graph.
 - No DGL or PyG import.

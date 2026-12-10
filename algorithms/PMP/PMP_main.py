@@ -79,12 +79,24 @@ def parse_args():
     return apply_tuned_hparams(parser.parse_args(), 'PMP', parser)
 
 
-def row_normalize(features):
-    """Official PMP feature normalisation: x / (sum(x) + 0.01) per node."""
+def row_normalize(features, eps=1e-6):
+    """Official PMP feature normalisation: x / (sum(x) + 0.01) per node.
+
+    With signed features (e.g. Elliptic) ``sum(x) + 0.01`` can be zero or close to it, which
+    would give inf / NaN rows. Rows whose denominator is non-finite or smaller than ``eps`` in
+    magnitude are left unscaled (divided by 1); their count is printed. The result must be
+    finite."""
     features = np.asarray(features, dtype=np.float32)
-    row_sum = features.sum(axis=1, keepdims=True) + 0.01
-    row_sum[~np.isfinite(row_sum)] = 1.0
-    return (features / row_sum).astype(np.float32)
+    row_sum = features.astype(np.float64).sum(axis=1, keepdims=True) + 0.01
+    bad = ~np.isfinite(row_sum) | (np.abs(row_sum) < eps)
+    if bad.any():
+        print('PMP row_normalize: {} row(s) with |sum + 0.01| < {:g} left unscaled'.format(
+            int(bad.sum()), eps))
+    row_sum[bad] = 1.0
+    out = (features / row_sum).astype(np.float32)
+    if not np.isfinite(out).all():
+        raise ValueError('PMP row_normalize produced non-finite features')
+    return out
 
 
 def load_pmp_data(args):
@@ -200,7 +212,7 @@ def train(args=None):
         auc = _split_auprc(prob_pos, labels_np, valid_np)
         auc = -1.0 if auc is None else auc
         if auc > best_auc:
-            best_auc, best_epoch, stop_steps = float(auc), epoch, 1
+            best_auc, best_epoch, stop_steps = float(auc), epoch, 0
             best_state = copy.deepcopy(model.state_dict())
         else:
             stop_steps += 1

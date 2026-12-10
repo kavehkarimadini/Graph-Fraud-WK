@@ -5,10 +5,18 @@ from torch_geometric.utils import dense_to_sparse, from_scipy_sparse_matrix
 
 
 def get_device(gpu=None):
-    if torch.cuda.is_available() and (gpu is None or str(gpu) != '-1'):
+    """``gpu='-1'`` selects the CPU explicitly; ``None`` takes CUDA when available. An
+    explicit GPU index fails when CUDA is unavailable instead of silently running on the CPU
+    (pass ``--gpu -1`` for a CPU run)."""
+    if gpu is not None and str(gpu) == '-1':
+        return torch.device('cpu')
+    if torch.cuda.is_available():
         if gpu is not None:
             return torch.device('cuda:{}'.format(gpu))
         return torch.device('cuda')
+    if gpu is not None:
+        raise RuntimeError('--gpu {} was requested but CUDA is not available; pass --gpu -1 '
+                           'to run on the CPU.'.format(gpu))
     return torch.device('cpu')
 
 

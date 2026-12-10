@@ -52,4 +52,6 @@ Sanity check (seed 123, 40% train, test AUROC): Amazon 0.980 (paper 0.9757), Yel
 
 ## Note
 
+- **Gate depth.** `alpha_i` uses the paper's single-layer MLP (`Phi`, Appendix). The released `LASAGE_S.py` uses a 2-layer MLP (`fc_balance`, `num_layers=2`).
+- **Signed features.** The official normalisation `x / (sum(x) + 0.01)` divides by zero when a row sums to -0.01 (possible with signed features such as Elliptic's). Rows whose denominator is smaller than 1e-6 in magnitude are left unscaled, their count is printed, and the result is checked to be finite.
 The older DGL runner `PMP_benchmark.py` and its modules (`LASAGE_S.py`, `SAGE.py`, `base.py`, `pmp_config.py`, `pmp_data.py`) are kept only to reproduce earlier results in `results/PMP/<dataset>/seed_<seed>/train_<pct>/`. They are not part of the benchmark.

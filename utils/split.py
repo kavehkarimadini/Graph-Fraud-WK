@@ -1,4 +1,6 @@
 """Stratified train/test splitting for imbalanced fraud labels."""
+import contextlib
+
 import numpy as np
 from sklearn.model_selection import train_test_split
 
@@ -18,6 +20,9 @@ def class_distribution(labels):
     strat = labels_to_stratify(labels)
     unique, counts = np.unique(strat, return_counts=True)
     return {int(k): int(v) for k, v in zip(unique, counts)}
+
+
+_STRAT_FALLBACK = [False]   # set when a split inside protocol_split fell back to random
 
 
 def stratified_train_test_split(labels, test_size=0.2, seed=48, indices=None):
@@ -45,6 +50,7 @@ def stratified_train_test_split(labels, test_size=0.2, seed=48, indices=None):
     except ValueError as exc:
         # Tiny graphs may not support stratification for every class.
         print('Warning: stratified split failed ({}). Falling back to random split.'.format(exc))
+        _STRAT_FALLBACK[0] = True
         train_idx, test_idx = train_test_split(
             indices,
             test_size=test_size,
@@ -73,6 +79,38 @@ def split_report(labels, train_idx, test_idx, valid_idx=None, discarded_idx=None
     return out
 
 
+_VALIDATION_ONLY = [False]
+
+
+@contextlib.contextmanager
+def validation_only():
+    """Inside this context ``protocol_split`` returns the validation nodes in place of the
+    test nodes, so a runner's "test" evaluation reads validation labels only. Used by
+    ``tune_hparams.py``: tuning never scores the test split."""
+    _VALIDATION_ONLY.append(True)
+    try:
+        yield
+    finally:
+        _VALIDATION_ONLY.pop()
+
+
+def _nested_train_subset(strat, train_pool, keep_frac, seed):
+    """Stratified training subset taken as a prefix of one per-class ordering of the pool, so
+    for a fixed seed the subsets for smaller ratios are contained in those for larger ones."""
+    rng = np.random.RandomState(seed)
+    order = rng.permutation(train_pool)
+    keep = []
+    for c in np.unique(strat[train_pool]):
+        members = order[strat[order] == c]
+        k = int(round(keep_frac * members.size))
+        if members.size and k == 0:
+            k = 1                       # keep every class represented
+        keep.append(members[:k])
+    train_idx = np.sort(np.concatenate(keep)).astype(np.int64)
+    discarded_idx = np.setdiff1d(train_pool, train_idx).astype(np.int64)
+    return train_idx, discarded_idx
+
+
 # GraphConsis / BWGNN / SplitGNN: fixed hold-outs; only train_ratio is tunable.
 VALID_RATIO = 0.2
 TEST_RATIO = 0.4
@@ -88,7 +126,11 @@ def protocol_split(labels, train_ratio=0.4, valid_ratio=VALID_RATIO, test_ratio=
     ``train_ratio`` is smaller than that pool, a stratified subset is kept and
     the rest of the pool is discarded (not added to valid or test).
     ``train_ratio`` larger than the pool is clamped.
+
+    For a fixed seed, valid / test are the same for every ``train_ratio`` and the training
+    sets are nested (the 10% set is inside the 20% set, and so on).
     """
+    _STRAT_FALLBACK[0] = False
     strat = labels_to_stratify(labels)
     if indices is None:
         indices = np.arange(strat.size)
@@ -116,9 +158,12 @@ def protocol_split(labels, train_ratio=0.4, valid_ratio=VALID_RATIO, test_ratio=
     if used_ratio >= max_train - 1e-9:
         train_idx = train_pool
     else:
-        keep_frac = used_ratio / max_train
-        train_idx, discarded_idx = stratified_train_test_split(
-            strat, test_size=1.0 - keep_frac, seed=seed, indices=train_pool)
+        train_idx, discarded_idx = _nested_train_subset(
+            strat, train_pool, used_ratio / max_train, seed)
+
+    validation_only_mode = _VALIDATION_ONLY[-1]
+    if validation_only_mode:
+        test_idx = valid_idx.copy()
 
     info = split_report(strat, train_idx, test_idx, valid_idx=valid_idx, discarded_idx=discarded_idx)
     info.update({
@@ -127,7 +172,9 @@ def protocol_split(labels, train_ratio=0.4, valid_ratio=VALID_RATIO, test_ratio=
         'test_ratio': float(test_ratio),
         'train_pool_ratio': float(max_train),
         'seed': int(seed),
-        'stratified': True,
+        'stratified': not _STRAT_FALLBACK[0],
+        'nested_train_subsets': True,
+        'validation_only': bool(validation_only_mode),
         'protocol': 'fixed_valid_test',
     })
     print('Split protocol: train={}/{} ({:.1%}) valid={}/{} ({:.1%}) test={}/{} ({:.1%}) discarded={}'.format(

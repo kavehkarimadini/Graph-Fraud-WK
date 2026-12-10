@@ -189,7 +189,7 @@ def train(args=None):
             # Save BEFORE the grouping buffer changes, so the checkpoint
             # reproduces the predictions that earned this validation score.
             best_state = copy.deepcopy(model.state_dict())
-            stop_steps = 1
+            stop_steps = 0
         else:
             stop_steps += 1
         model.update_super_mask(prob_hist)

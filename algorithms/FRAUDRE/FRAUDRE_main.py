@@ -192,7 +192,7 @@ def train(args=None):
             best_auc = float(auc)
             best_epoch = epoch
             best_state = copy.deepcopy(model.state_dict())
-            stop_steps = 1
+            stop_steps = 0
         else:
             stop_steps += 1
         print('Epoch {:d} loss: {:.4f} valid AUPRC: {:.4f} (best {:.4f} @ {:d})'.format(

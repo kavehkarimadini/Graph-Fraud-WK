@@ -102,8 +102,8 @@ class PolyConv(nn.Module):
         feat_orig = feat
 
         hs_o = []
-        feat = feat_orig
         for theta in self._theta:
+            feat = feat_orig        # every wavelet filters the input (Eq. 11)
             h_o = theta[0] * feat
             for _k in range(1, self._k):
                 feat = _unn_laplacian(feat, adj_all, d_all)
@@ -111,8 +111,8 @@ class PolyConv(nn.Module):
             hs_o.append(h_o)
 
         hs_p = []
-        feat = feat_orig
         for theta in self._theta[0:self.K + 1]:
+            feat = feat_orig        # every wavelet filters the input (Eq. 11)
             h_p = theta[0] * feat
             for _k in range(1, self._k):
                 feat = _unn_laplacian(feat, adj_pos, d_pos)
@@ -120,8 +120,8 @@ class PolyConv(nn.Module):
             hs_p.append(h_p)
 
         hs_n = []
-        feat = feat_orig
         for theta in self._theta[self.K + 1:]:
+            feat = feat_orig        # every wavelet filters the input (Eq. 11)
             h_n = theta[0] * feat
             for _k in range(1, self._k):
                 feat = _unn_laplacian(feat, adj_neg, d_neg)

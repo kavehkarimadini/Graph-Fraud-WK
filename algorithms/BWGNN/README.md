@@ -31,5 +31,6 @@ python BWGNN_main.py --dataset comp --hid_dim 64 --order 2 --epochs 100 --gpu 0
 
 ## Note
 
+- **Edge multiplicity.** The released code builds YelpChi / Amazon with `dgl.to_homogeneous` on the three relations, which keeps one edge per relation when two nodes are linked by several relations, then adds self-loops. This port uses the simple graph: the relations are merged into one binary adjacency (duplicates collapse) with one self-loop per node on YelpChi, and Amazon uses the `homo` adjacency. On YelpChi the release rule gives 8,097,302 edges against 7,739,912 here (both with loops), so neighbours shared through several relations weigh less here.
 - Requires `sympy`. T-Finance / T-Social DGL v2 binaries are read without importing DGL.
 - Files are named `dataset/tfinance` and `dataset/tsocial` (no file extension). FDCompCN is `dataset/comp.dgl`.

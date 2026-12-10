@@ -1,7 +1,7 @@
 '''
 GraphConsis training with PyTorch Geometric.
 Usage:
-  python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --sigmoid --epochs 3
+  python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --epochs 3
 '''
 from __future__ import division
 from __future__ import print_function
@@ -16,7 +16,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
-from algorithms.GraphConsis.supervised_models import SupervisedGraphconsis
+from algorithms.GraphConsis.supervised_models import RelationGraph, SupervisedGraphconsis
 from algorithms.GraphConsis.utils import load_data
 from utils.hparams import apply_tuned_hparams, canonical_dataset
 from utils.evaluation import compute_classification_metrics, run_dir_from_args, save_run_outputs
@@ -24,15 +24,19 @@ from utils.run_guard import run_guarded
 from utils.torch_helpers import get_device, set_seed
 from utils.training import add_protocol_split_args, add_save_args
 
-# Paper Sec. 4.1.3 (YelpChi only): 2 layers, 10 / 5 sampled neighbours, hidden 200 /
-# 100. This implementation is full-batch with one hidden width for both layers, so
-# only the first-layer width (200) is applied; samples_1/2 are recorded but unused.
-# Other datasets are not in the paper: their values are only the fallback when
-# configs/tuned/GraphConsis/<dataset>.json is absent.
+# Paper Sec. 4.1.3 (YelpChi only): Adam, cross-entropy, 2 layers, 10 / 5 sampled
+# neighbours, hidden 200 / 100. Not stated in the paper: the context-embedding size (128,
+# as in the authors' README example) and the consistency threshold (0.1 on the score of
+# L2-normalised embeddings, see supervised_models.py). Other datasets are not in the paper:
+# their values are only the fallback when configs/tuned/GraphConsis/<dataset>.json is absent.
+_PAPER = dict(dim_1=200, dim_2=100, samples_1=10, samples_2=5, context_dim=128,
+              consis_threshold=0.1)
 DATASET_DEFAULTS = {
-    'yelpchi': dict(dim_1=200, samples_1=10, samples_2=5),
+    'yelpchi': dict(_PAPER),
+    # 5.8M nodes: a 128-d context table plus its Adam state would take ~12 GB.
+    'tsocial': dict(_PAPER, dim_1=64, dim_2=32, context_dim=16),
 }
-FALLBACK_DEFAULTS = dict(dim_1=128, samples_1=25, samples_2=10)
+FALLBACK_DEFAULTS = dict(_PAPER)
 
 
 def apply_dataset_defaults(args):
@@ -52,10 +56,16 @@ def parse_args():
     parser.add_argument('--epochs', type=int, default=10)
     parser.add_argument('--dropout', type=float, default=0.0)
     parser.add_argument('--weight_decay', type=float, default=0.0)
-    parser.add_argument('--dim_1', type=int, default=None)
+    parser.add_argument('--dim_1', type=int, default=None, help='Layer-1 width (paper: 200).')
+    parser.add_argument('--dim_2', type=int, default=None, help='Layer-2 width (paper: 100).')
+    parser.add_argument('--consis_threshold', type=float, default=None,
+                        help='Drop neighbours whose consistency score (Eq. 3) is below this.')
     parser.add_argument('--batch_size', type=int, default=512)
-    parser.add_argument('--sigmoid', action='store_true')
-    parser.add_argument('--context_dim', type=int, default=0)
+    parser.add_argument('--sigmoid', action='store_true',
+                        help='Independent sigmoid/BCE outputs instead of the paper\'s softmax / '
+                             'cross-entropy (not used in the benchmark).')
+    parser.add_argument('--context_dim', type=int, default=None,
+                        help='Context-embedding size (Eq. 2); 0 disables it.')
     parser.add_argument('--gpu', type=str, default='0')
     parser.add_argument('--seed', type=int, default=123)
     parser.add_argument('--samples_1', type=int, default=None)
@@ -67,9 +77,9 @@ def parse_args():
     return apply_tuned_hparams(parser.parse_args(), 'GraphConsis', parser)
 
 
-def predict_split(model, x, edge_indices, y, idx, sigmoid):
+def predict_split(model, x, graph, y, idx, sigmoid):
     with torch.no_grad():
-        logits = model(x, edge_indices)
+        logits = model.forward_full(x, graph)
         preds = model.predict(logits)
         y_true = y[idx].cpu().numpy()
         y_pred = preds[idx].cpu().numpy()
@@ -92,7 +102,9 @@ def train(args=None):
         args.train_prefix, args.file_name, train_ratio=train_ratio, seed=args.seed)
     x = x.to(device)
     y = y.to(device)
-    edge_indices = [e.to(device) for e in edge_indices]
+    graph = RelationGraph(edge_indices, x.size(0), device)
+    num_relations = len(edge_indices)
+    del edge_indices
     train_idx = train_idx.to(device)
     valid_idx = valid_idx.to(device)
     test_idx = test_idx.to(device)
@@ -101,13 +113,16 @@ def train(args=None):
 
     model = SupervisedGraphconsis(
         in_channels=x.size(1),
-        hidden_channels=args.dim_1,
+        dims=[args.dim_1, args.dim_2],
         num_classes=num_classes,
-        num_relations=len(edge_indices),
+        num_relations=num_relations,
+        num_nodes=x.size(0),
         context_dim=args.context_dim,
+        samples=[args.samples_1, args.samples_2],
+        threshold=args.consis_threshold,
         dropout=args.dropout,
         sigmoid_loss=args.sigmoid,
-        num_nodes=x.size(0),
+        eval_seed=args.seed,
     ).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
     early_stop = int(getattr(args, 'early_stop', 0) or 0)
@@ -119,12 +134,13 @@ def train(args=None):
     t_start = time.perf_counter()
     for epoch in range(args.epochs):
         model.train()
+        model.refresh_scores(x, graph)      # layer-2 sampling scores for this epoch
         permutation = train_idx[torch.randperm(train_idx.size(0), device=device)]
         total_loss = steps = 0
         for start in range(0, permutation.size(0), args.batch_size):
             batch = permutation[start:start + args.batch_size]
             optimizer.zero_grad()
-            loss = model.loss(model(x, edge_indices)[batch], y[batch])
+            loss = model.loss(model.forward_batch(x, graph, batch), y[batch])
             loss.backward()
             torch.nn.utils.clip_grad_value_(model.parameters(), 5.0)
             optimizer.step()
@@ -132,7 +148,7 @@ def train(args=None):
             steps += 1
 
         model.eval()
-        valid_metrics, _, _ = predict_split(model, x, edge_indices, y, valid_idx, args.sigmoid)
+        valid_metrics, _, _ = predict_split(model, x, graph, y, valid_idx, args.sigmoid)
         auc = valid_metrics.get('auprc')
         if auc is None:
             auc = -1.0
@@ -140,7 +156,7 @@ def train(args=None):
             best_auc = float(auc)
             best_epoch = epoch
             best_state = copy.deepcopy(model.state_dict())
-            stop_steps = 1
+            stop_steps = 0
         else:
             stop_steps += 1
         print('Epoch {:d} loss: {:.4f} valid AUPRC: {:.4f} (best {:.4f} @ {:d})'.format(
@@ -154,9 +170,9 @@ def train(args=None):
     if best_state is not None:
         model.load_state_dict(best_state)
     model.eval()
-    train_metrics, _, _ = predict_split(model, x, edge_indices, y, train_idx, args.sigmoid)
-    valid_metrics, _, _ = predict_split(model, x, edge_indices, y, valid_idx, args.sigmoid)
-    test_metrics, y_true, y_pred = predict_split(model, x, edge_indices, y, test_idx, args.sigmoid)
+    train_metrics, _, _ = predict_split(model, x, graph, y, train_idx, args.sigmoid)
+    valid_metrics, _, _ = predict_split(model, x, graph, y, valid_idx, args.sigmoid)
+    test_metrics, y_true, y_pred = predict_split(model, x, graph, y, test_idx, args.sigmoid)
     test_metrics = dict(test_metrics)
     test_metrics['valid_auc'] = valid_metrics.get('auroc')
     test_metrics['valid_auprc'] = valid_metrics.get('auprc')
@@ -174,7 +190,8 @@ def train(args=None):
         save_run_outputs(
             out_dir, 'GraphConsis', config, split_info,
             test_metrics, model=model, train_metrics=train_metrics,
-            predictions=y_pred, probabilities=y_pred,
+            predictions=np.eye(y_pred.shape[1], dtype=np.float32)[y_pred.argmax(1)],
+            probabilities=y_pred,
             train_indices=train_idx.cpu().numpy(), test_indices=test_idx.cpu().numpy(),
             valid_indices=valid_idx.cpu().numpy(),
             discarded_indices=discarded,

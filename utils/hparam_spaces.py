@@ -74,7 +74,7 @@ SPACES = {
         d_steps=[10, 25, 50], t_steps=[10, 25, 50],
         learning_rate=[1e-3, 5e-3, 1e-2], weight_decay=[0.0, 1e-5, 1e-4]),
     'GGCN': dict(
-        nlayers=[1, 2, 3], hidden=HIDDEN, dropout=[0.0, 0.2, 0.5],
+        nlayers=[2, 3], hidden=HIDDEN, dropout=[0.0, 0.2, 0.5],
         decay_rate=[0.5, 1.0, 1.5], exponent=[2.0, 3.0],
         learning_rate=[1e-3, 5e-3, 1e-2, 5e-2], weight_decay=[0.0, 1e-5, 1e-4, 1e-3, 4e-3]),
     'GHRN': dict(
@@ -86,7 +86,9 @@ SPACES = {
         gamma1=[0.2, 0.4, 0.6, 0.8, 1.0], gamma2=[0.2, 0.4, 0.6, 0.8, 1.0],  # GLHAD sensitivity range
         learning_rate=[1e-3, 5e-3, 1e-2, 5e-2], weight_decay=[1e-5, 1e-4, 1e-3, 1e-2]),
     'GraphConsis': dict(
-        dim_1=[32, 64, 128, 200], dropout=DROPOUT, batch_size=BATCH,
+        dim_1=[32, 64, 128, 200], dim_2=[32, 64, 100], samples_1=[5, 10, 25],
+        samples_2=[5, 10], consis_threshold=[0.0, 0.05, 0.1, 0.3], context_dim=[0, 64, 128],
+        dropout=DROPOUT, batch_size=BATCH,
         learning_rate=[1e-3, 5e-3, 1e-2, 5e-2], weight_decay=[0.0, 1e-5, 1e-4]),
     'H2FDetector': dict(
         intra_dim=[8, 16, 32], head=[2, 4], n_layer=[1, 2], dropout=[0.0, 0.1, 0.2],
@@ -99,6 +101,7 @@ SPACES = {
     'IGSL': dict(
         emb_size=[32, 64, 128], beta=[0.3, 0.5, 0.7], epsilon=[0.0, 0.25, 0.5],
         tau_minus=[0.1, 0.2, 0.3], batch_size=[256, 512, 1024],  # IGSL Sec. 5.8 ranges
+        remove_hetero=[0, 1], oversample_ratio=[0.0, 0.25, 0.5],  # Eq. 9 refinement on / off
         learning_rate=[1e-3, 5e-3, 1e-2], weight_decay=[1e-4, 1e-3, 1e-2]),
     'PCGNN': dict(
         emb_size=[32, 64, 128], rho=[0.3, 0.5, 0.7], alpha=[1.0, 2.0, 4.0],
@@ -139,10 +142,11 @@ DATASET_OVERRIDES = {
         'DGAGNN': dict(n_hidden=[16, 32, 64]),
         'GDN': dict(topk=[2, 3, 5], emb_size=[32, 64]),           # 10 features
         'GFGAD': dict(hidden=[32, 64], gnf_layers=[1, 2], d_steps=[5, 10], t_steps=[5, 10]),
-        'GGCN': dict(hidden=[10, 16, 32], nlayers=[1, 2]),
+        'GGCN': dict(hidden=[10, 16, 32], nlayers=[2]),
         'GHRN': dict(hid_dim=[10, 16, 32]),
         'GLHAD': dict(hid_dim=[10, 16, 32]),
-        'GraphConsis': dict(dim_1=[32, 64, 128], batch_size=[256, 512]),
+        'GraphConsis': dict(dim_1=[32, 64, 128], dim_2=[32, 64], context_dim=[0, 16],
+                            batch_size=[256, 512]),
         'H2FDetector': dict(intra_dim=[8, 16], head=[2, 4]),
         'IGSL': dict(emb_size=[32, 64]),
         'SparseGAD': dict(hidden=[16, 32]),

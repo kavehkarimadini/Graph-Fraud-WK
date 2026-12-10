@@ -210,7 +210,7 @@ def train(args=None):
             best_auc = float(auc)
             best_epoch = epoch
             best_state = copy.deepcopy(model.state_dict())
-            stop_steps = 1
+            stop_steps = 0
         else:
             stop_steps += 1
         print('Epoch {:d} loss: {:.4f} (ce {:.4f} edge {:.4f} proto {:.4f}) '

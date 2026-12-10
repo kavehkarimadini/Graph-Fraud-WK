@@ -2509,151 +2509,151 @@ python algorithms/GLHAD/GLHAD_main.py --dataset comp --data_prefix dataset/ --se
 #### GraphConsis - YelpChi (paper hyperparameters)
 
 ```bash
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
 #### GraphConsis - Amazon (tuned hyperparameters (step 1))
 
 ```bash
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name Amazon.mat --epochs 500 --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
 #### GraphConsis - T-Finance (tuned hyperparameters (step 1))
 
 ```bash
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tfinance --epochs 500 --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
 #### GraphConsis - T-Social (tuned hyperparameters (step 1))
 
 ```bash
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name tsocial --epochs 500 --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
 #### GraphConsis - Elliptic (tuned hyperparameters (step 1))
 
 ```bash
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name elliptic --epochs 500 --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
 #### GraphConsis - FDCompCN (tuned hyperparameters (step 1))
 
 ```bash
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 123 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 1234 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 12345 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 123456 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.1 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 123 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 1234 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 12345 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 123456 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.2 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 123 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 1234 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 12345 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 123456 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.3 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 1234 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 12345 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 123456 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --sigmoid --epochs 500 --seed 1234567 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 123 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 1234 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 12345 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 123456 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 1234567 --train_ratio 0.1 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 123 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 1234 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 12345 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 123456 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 1234567 --train_ratio 0.2 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 123 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 1234 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 12345 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 123456 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 1234567 --train_ratio 0.3 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 1234 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 12345 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 123456 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name comp --epochs 500 --seed 1234567 --train_ratio 0.4 --gpu 0
 ```
 
 ### H2FDetector

@@ -37,13 +37,13 @@ from utils.training import add_protocol_split_args, add_save_args
 # Paper Sec. 5.3: Adam lr 0.01, weight decay 1e-3, 150 epochs, L = 1, beta 0.5,
 # tau- 0.2, alpha 2; batch 256 / epsilon 0.5 on Amazon, batch 1024 / epsilon 0 on
 # YelpChi. Other datasets use the YelpChi setting.
-# The label-dependent edits of Eq. 9 (dropping edges between train nodes with
-# different labels, linking each train fraud centre to k_r = 0.5 * average fraud
-# degree similar fraud nodes) only reach training centres, so training
-# neighbourhoods become far more homophilous than test ones. They are off by
-# default (--remove_hetero 1 --oversample_ratio 0.5 restores them): test AUROC
-# 0.967 versus 0.89 on Amazon, 0.895 versus 0.77 on YelpChi in smoke runs.
-# Standard scaling beat PC-GNN-style row normalisation on both datasets.
+# Eq. 9 graph refinement (on by default, as in the paper): drop edges between training
+# nodes with different labels, and link each training fraud centre to its k_r most
+# similar training fraud nodes, k_r = 0.5 * the average fraud degree under relation r
+# (tau+ "decided by the top-k distance", Sec. 5.3). Only training labels are used.
+# --remove_hetero 0 --oversample_ratio 0 switches the refinement off.
+# Sec. 5.3 gives Amazon batch 256 for the main experiments; Sec. 5.8.1 says 512. The main-
+# experiment value (256) is used. Standard scaling of the features is not from the paper.
 DATASET_DEFAULTS = {
     'yelpchi': dict(batch_size=1024, epsilon=0.0, feat_norm='standard', epochs=150, early_stop=30),
     'amazon': dict(batch_size=256, epsilon=0.5, feat_norm='standard', epochs=150, early_stop=30),
@@ -64,10 +64,10 @@ def parse_args():
     parser.add_argument('--epsilon', type=float, default=None,
                         help='Sparsity threshold of the learned node-anchor graph (Eq. 13).')
     parser.add_argument('--tau_minus', type=float, default=0.2, help='Edge pruning threshold (Eq. 8).')
-    parser.add_argument('--oversample_ratio', type=float, default=0.0,
+    parser.add_argument('--oversample_ratio', type=float, default=0.5,
                         help='Fraud oversampling, k_r = ratio * average train-fraud degree under '
                              'relation r (Eq. 9; the paper uses 0.5, 0 disables it).')
-    parser.add_argument('--remove_hetero', type=int, default=0,
+    parser.add_argument('--remove_hetero', type=int, default=1,
                         help='1 = drop edges between train nodes with different labels (Eq. 9).')
     parser.add_argument('--alpha', type=float, default=2.0, help='Label-predictor loss weight (Eq. 18).')
     parser.add_argument('--num_anchors', type=int, default=512)
@@ -258,7 +258,7 @@ def train(args=None):
             best_auc = float(auc)
             best_epoch = epoch
             best_state = copy.deepcopy(model.state_dict())
-            stop_steps = 1
+            stop_steps = 0
         else:
             stop_steps += 1
         print('Epoch {:d} loss: {:.4f} valid AUPRC: {:.4f} (best {:.4f} @ {:d}) iterations {}'.format(

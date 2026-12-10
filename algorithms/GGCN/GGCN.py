@@ -50,6 +50,8 @@ class EdgeGraph(object):
         col = np.concatenate(cols) if cols else np.zeros(0, dtype=np.int64)
         adj = sp.csr_matrix((np.ones(row.size, dtype=np.float32), (row, col)), shape=(n, n))
         adj.sum_duplicates()
+        adj.setdiag(0)              # drop self-loops already in the input: A + I has
+        adj.eliminate_zeros()       # exactly one unit loop per node
         adj.data[:] = 1.0
         adj = (adj + sp.identity(n, dtype=np.float32, format='csr')).tocsr()
         rowsum = np.asarray(adj.sum(axis=1)).ravel()
@@ -159,8 +161,9 @@ class GGCNLayer(nn.Module):
             weight = weight * F.softplus(self.deg_coeff[0] * graph.degree_term + self.deg_coeff[1])
         if not self.use_sign:
             return spmm(graph, weight, wh)
-        sq = (wh * wh).sum(dim=1)
-        norm = sq.sqrt()
+        # Clamp before the square root: sqrt'(0) is infinite, so an all-zero row would
+        # otherwise give a NaN gradient.
+        norm = (wh * wh).sum(dim=1).clamp(min=1e-18).sqrt()
         cos = edge_dot(graph, wh, wh) / torch.clamp(norm[graph.row] * norm[graph.col], min=1e-9)
         att = torch.where(graph.offdiag, cos * weight, torch.zeros_like(cos))
         coeff = torch.softmax(self.coeff, dim=-1)

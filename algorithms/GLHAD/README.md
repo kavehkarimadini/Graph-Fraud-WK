@@ -32,6 +32,8 @@ python GLHAD_main.py --dataset comp --gpu 0
 
 ## Note
 
+- **Full-batch, not the paper's mini-batches.** The paper trains on mini-batches of 2^11 (Amazon), 2^13 (YelpChi / T-Finance) and 2^15 (T-Social) nodes (Sec. 4.1.4). This port computes every epoch on the full graph, which changes how the losses are aggregated and how memory scales. Results are those of a full-graph variant of GLHAD.
+- **`--filter_pair half`** uses the Table 4 pair `F_L = I - L/2`, `F_H = L/2`. (An earlier version computed `(I + L)/2` for the high-pass filter.) The default Laplacian pair `I - L` / `L` is unchanged.
 - Paper hyperparameters: hidden 32 on all four paper datasets (the paper's `{10}` T-Social grid is for baselines), 2 layers, `τ=0.1`, Adam `lr=0.01`, `weight_decay=1e-5`. `γ1`/`γ2` follow the paper sensitivity study on YelpChi / Amazon.
 - Contrastive losses use **train** labels only (no valid/test leakage). Amazon still splits only labeled nodes (`index >= 3305`).
 - T-Social is full-graph (no mini-batch neighbor sampling from the paper), so memory is higher.

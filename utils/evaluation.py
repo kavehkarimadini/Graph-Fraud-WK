@@ -21,7 +21,10 @@ def _to_hard_predictions(y_pred, sigmoid=False):
             return (y_pred > 0.5).astype(int)
         if y_pred.shape[1] == 1:
             return (y_pred.reshape(-1) > 0.5).astype(int)
-        return (y_pred > 0.5).astype(int).argmax(axis=1) if y_pred.ndim == 2 else (y_pred > 0.5).astype(int)
+        # Two or more score columns (softmax or independent sigmoids): the class with the highest
+        # score. Thresholding each column first and then taking argmax would send rows where
+        # both columns are above (or both below) 0.5 to class 0.
+        return y_pred.argmax(axis=1)
     if y_pred.ndim == 2 and y_pred.shape[1] > 1:
         return y_pred.argmax(axis=1)
     return y_pred.reshape(-1).astype(int)
@@ -58,6 +61,10 @@ def compute_classification_metrics(y_true, y_pred, y_prob=None, sigmoid=False):
         'recall_macro': float(metrics.recall_score(y_true_idx, y_pred_idx, average='macro', zero_division=0)),
         'g_mean': _g_mean(y_true_idx, y_pred_idx),
     }
+    if n_classes <= 2:
+        # Fraud-F1: F1 of the fraud class (label 1) alone, under the run's decision rule.
+        out['f1_fraud'] = float(metrics.f1_score(
+            y_true_idx, y_pred_idx, pos_label=1, average='binary', zero_division=0))
 
     scores = y_pred if y_prob is None else y_prob
     scores = np.asarray(scores)

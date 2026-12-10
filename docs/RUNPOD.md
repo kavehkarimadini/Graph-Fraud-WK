@@ -197,7 +197,7 @@ for M in $MODELS GraphConsis; do for D in $DATASETS; do for R in $RATIOS; do for
   echo ">>> $M $D train=$R seed=$S"
   if [ "$M" = "GraphConsis" ]; then
     python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name "${GC_FILE[$D]}" \
-      --sigmoid --epochs 500 --seed $S --train_ratio $R --gpu 0 > "$LOG" 2>&1
+      --epochs 500 --seed $S --train_ratio $R --gpu 0 > "$LOG" 2>&1
   else
     python algorithms/$M/${M}_main.py --dataset $D --data_prefix dataset/ \
       --seed $S --train_ratio $R --gpu 0 > "$LOG" 2>&1

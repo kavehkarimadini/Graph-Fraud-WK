@@ -178,7 +178,7 @@ def train(args=None):
         auc = _split_auprc(prob_pos, labels_np, valid_np)
         auc = -1.0 if auc is None else auc
         if auc > best_auc:
-            best_auc, best_epoch, stop_steps = float(auc), epoch, 1
+            best_auc, best_epoch, stop_steps = float(auc), epoch, 0
             best_state = copy.deepcopy(model.state_dict())
         else:
             stop_steps += 1

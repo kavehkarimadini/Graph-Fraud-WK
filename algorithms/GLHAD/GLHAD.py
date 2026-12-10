@@ -137,8 +137,9 @@ class GLHADLayer(nn.Module):
         low = low_pass(feat, adj, d_invsqrt)
         high = feat - low
         if self.filter_pair == 'half':
+            # Table 4 pair: F_L = I - L/2 = (I + (I - L)) / 2, F_H = L/2.
             low = 0.5 * feat + 0.5 * low
-            high = 0.5 * feat + 0.5 * high
+            high = 0.5 * high
         return low, high
 
     def forward_relation(self, feat, adj, d_invsqrt, src, dst,

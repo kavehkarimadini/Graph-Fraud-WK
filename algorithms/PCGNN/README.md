@@ -16,7 +16,7 @@ The PC-GNN model is proposed by the [paper](https://dl.acm.org/doi/abs/10.1145/3
 
 Pick and Choose GNN (PC-GNN) handles class imbalance in graph fraud detection at two levels:
 
-- **Pick (node sampler):** every epoch draws `2 * |train fraud|` training nodes with replacement, with probability `degree / |class|` (degree on the union graph), so the mini-batches are roughly label-balanced and favour well-connected nodes.
+- **Pick (node sampler):** every epoch draws `2 * |train fraud|` training nodes with replacement, with probability `degree / |fraud|` for fraud and `degree / |train|` for benign nodes (degree on the union graph; see Note), so the mini-batches are roughly label-balanced and favour well-connected nodes.
 - **Choose (neighbour sampler):** a linear label predictor scores every node; under each relation a centre keeps its `ceil(deg * 0.5)` neighbours closest in score (under-sampling the dissimilar majority) and, during training, fraud centres additionally receive the `int(keep * rho)` most similar train fraud nodes as neighbours (over-sampling the minority).
 - **Aggregate:** `relu([x_v, mean(x_N)] W_r)` per relation, `relu([x_v, h_1, ..., h_R] W)` across relations, then a linear classifier.
 
@@ -41,6 +41,7 @@ python PCGNN_main.py --dataset comp --gpu 0
 
 ## Note
 
+- **Pick probabilities follow the release, not the paper.** The paper samples with probability proportional to `||A(v,:)||^2 / LF(C(v))`, the label frequency of the node's class. The released `pick_step` divides fraud nodes by the fraud count but benign nodes by the total number of training nodes, `(sum(y) - N) * y + N`. With 100 training nodes of which 90 are benign, benign weights are divided by 100 rather than 90. This port keeps the released sampler.
 - Reference hyperparameters: embedding 64, `rho=0.5`, `alpha=2`, kept-neighbour fraction 0.5, 51 epochs. YelpChi: lr `0.01`, weight decay `1e-3`, batch 1024, `thres=0.5`. Amazon: lr `0.01`, weight decay `5e-4`, batch 1024, `thres=0.4` (lr and batch from paper Sec. 4.1.3, which overrides the reference yaml's lr `0.005` / batch 256). Elliptic / T-Finance / T-Social / FDCompCN are not in the paper and use `configs/tuned/PCGNN/<dataset>.json`; without it they fall back to the YelpChi settings (FDCompCN: lr `0.005`, weight decay `5e-4`, batch 256, `thres=0.5`).
 - The reference split is 40/20/40 stratified (`train_ratio=0.4`, `test_ratio=0.67`), the same as the toolbox protocol. The reference validated every 5 epochs; here validation runs every epoch with early stopping, and the checkpoint with the best valid AUPRC is restored.
 - Each relation is symmetrised and given self-loops (reference `sparse_to_adjlist`); the Pick degree uses the union of all relations.

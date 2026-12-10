@@ -34,5 +34,5 @@ Dataset defaults follow the official yaml files (`n_hidden`, `n_head`, bins `k`,
 ## Note
 
 - Decision-tree binning uses scikit-learn (the official repo used `toad`). Pass `--no_bin_encoding` to skip it.
-- T-Social (`--dataset tsocial`) uses the same loader as BWGNN (`dataset/tsocial`). This port runs full-graph DGA (no neighbor sampling), so memory is much higher than the official batched code. Defaults are reduced (`n_hidden=32`, `n_head=1`, `n_bins=8`, 100 epochs) versus the paper yaml (`128` / `2` / `32`).
+- T-Social (`--dataset tsocial`) uses the same loader as BWGNN (`dataset/tsocial`). This port runs full-graph DGA (no neighbor sampling), so memory is much higher than the official batched code. Defaults are reduced (`n_hidden=32`, `n_head=1`, `n_bins=8`, dropout 0.2, grouping threshold `z=0.2`) versus the paper yaml (`128` / `2` / `32`), with up to 1000 epochs and patience 10 (the paper's 1000-iteration budget). These are resource-driven reductions, not author settings.
 - No DGL import.

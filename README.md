@@ -213,6 +213,18 @@ All three models use the same stratified split of **labeled** nodes:
 
 If you lower `--train_ratio` (for example `0.2`), valid and test stay at 20% / 40%. The unused part of the 40% train pool is **discarded**, not moved into valid or test. Training restores the best valid-AUPRC checkpoint before reporting test metrics. `--early_stop` defaults to **25** (pass `0` to train every epoch).
 
+- **Nested training sets.** For a fixed seed the training sets are nested: the 10% set is inside the 20% set, which is inside the 30% set, and so on. Each class of the train pool is shuffled once per seed and a prefix is kept, so lowering the ratio only removes labels. Valid and test are identical across ratios. `split_info.json` records `nested_train_subsets`, and `stratified` is `false` if the split had to fall back to a random split.
+- **Tuning never reads test labels.** `tune_hparams.py` runs every trial inside `utils.split.validation_only()`: the runner's "test" split is replaced by the validation split, so the test metrics a runner computes during tuning are validation metrics. A trial is ranked only when it returns a finite validation AUPRC for every scheduled seed. `--resume` keeps saved trials only while their index, parameters and seeds match the current candidate list.
+- **Early stopping.** The patience counter resets to 0 on an improvement and counts epochs without one; a run stops after `--early_stop` consecutive epochs without improvement.
+- **Metrics.** `metrics.json` includes `f1_fraud`, the F1 of the fraud class under the run's decision rule, next to Macro-F1, G-Mean, AUROC and AUPRC (average precision). With two score columns the decision is the column with the highest score.
+- **Device.** `--gpu <index>` fails when CUDA is unavailable instead of silently running on the CPU; use `--gpu -1` for CPU runs.
+
+Open protocol decisions (not changed in code; agree them before the final runs):
+
+- **Shared tuned configuration and repeated holdouts.** One tuned configuration per pair is chosen from the validation AUPRC of five seeds and reused for every seed. Because each seed draws its own split, nodes that are in one seed's test set are in another seed's validation set (on FDCompCN at TR40, 1,249 of seed 123's 2,127 test nodes). The alternative is one fixed outer test set per dataset, with train / valid varying inside the rest.
+- **Elliptic split.** Elliptic is split at random over the labeled transactions, like the other datasets, not chronologically by time step. A chronological protocol would need fixed train / valid / test windows for every model.
+- **Amazon feature 19.** Column 19 of Amazon's features ("minimum number of unhelpful votes") is tied to the vote-based labels; the SplitGNN paper removes it as label leakage and SplitGNN drops it here. All other models keep the 25 features.
+
 ---
 
 ## User Guide
@@ -251,7 +263,7 @@ Each algorithm folder has its own `*_main.py` (or `supervised_train.py` / `main.
 | SemiGNN     | `python SemiGNN_main.py --batch_size 4 --gpu 0`                                                                                                                                                                 |
 | GeniePath   | `python GeniePath_main.py --gpu 0`                                                                                                                                                                              |
 | GraphSAGE   | `cd algorithms/GraphSage` then `python supervised_train.py --train_prefix ../../dataset --file_name YelpChi.mat --sigmoid --gpu 0`                                                                              |
-| GraphConsis | `cd algorithms/GraphConsis` then `python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --sigmoid --epochs 3 --gpu 0` (also `Amazon.mat`, `tfinance`, `tsocial`, `elliptic`, `comp`) |
+| GraphConsis | `cd algorithms/GraphConsis` then `python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --epochs 3 --gpu 0` (also `Amazon.mat`, `tfinance`, `tsocial`, `elliptic`, `comp`) |
 | BWGNN       | `cd algorithms/BWGNN` then `python BWGNN_main.py --dataset tfinance --gpu 0` (also `tsocial`, `yelpchi`, `amazon`, `elliptic`, `comp`)                                                                          |
 | SplitGNN    | `cd algorithms/SplitGNN` then `python SplitGNN_main.py --dataset comp --gpu 0` (also `yelpchi`, `amazon`, `elliptic`)                                                                                           |
 | DGA-GNN     | `cd algorithms/DGAGNN` then `python DGAGNN_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                        |
@@ -548,27 +560,19 @@ cd ../..
 
 #### GraphConsis (`algorithms/GraphConsis/supervised_train.py`)
 
-Uses Yelp relations (`net_rur`, `net_rtr`, `net_rsr`), Amazon relations (`net_upu`, `net_usu`, `net_uvu`), a single T-Finance / T-Social adjacency, or the labeled Elliptic payment graph.
+Uses Yelp relations (`net_rur`, `net_rtr`, `net_rsr`), Amazon relations (`net_upu`, `net_usu`, `net_uvu`), a single T-Finance / T-Social adjacency, or the labeled Elliptic payment graph. Implements the paper's context embeddings (Eq. 2), consistency-score neighbour filtering and sampling (Eqs. 3-4) and relation attention over the sampled neighbours (Eqs. 5-6), with cross-entropy and layer widths 200 / 100 (Sec. 4.1.3). Amazon splits only labeled users (index >= 3305).
 
 ```powershell
 cd algorithms/GraphConsis
 
-# Quick 3-epoch run with context embeddings
-python supervised_train.py `
-  --train_prefix ../../dataset/ `
-  --file_name YelpChi.mat `
-  --sigmoid `
-  --epochs 3 `
-  --context_dim 128 `
-  --samples_1 10 --samples_2 5 `
-  --dim_1 128 --batch_size 512 `
-  --gpu 0
+# Quick 3-epoch run (paper settings: context 128, 10 / 5 samples, widths 200 / 100)
+python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --epochs 3 --gpu 0
 
 # T-Finance / T-Social (DGL binaries; unzip dataset/tfinance.zip and tsocial.zip first)
-python supervised_train.py --train_prefix ../../dataset/ --file_name tfinance --sigmoid --epochs 50 --gpu 0
-python supervised_train.py --train_prefix ../../dataset/ --file_name tsocial --sigmoid --epochs 20 --batch_size 256 --gpu 0
-python supervised_train.py --train_prefix ../../dataset/ --file_name elliptic --sigmoid --epochs 50 --gpu 0
-python supervised_train.py --train_prefix ../../dataset/ --file_name comp --sigmoid --epochs 50 --gpu 0
+python supervised_train.py --train_prefix ../../dataset/ --file_name tfinance --epochs 50 --gpu 0
+python supervised_train.py --train_prefix ../../dataset/ --file_name tsocial --epochs 20 --batch_size 256 --gpu 0
+python supervised_train.py --train_prefix ../../dataset/ --file_name elliptic --epochs 50 --gpu 0
+python supervised_train.py --train_prefix ../../dataset/ --file_name comp --epochs 50 --gpu 0
 
 cd ../..
 ```
@@ -977,7 +981,7 @@ cd ../..
 | DBLP + Player2Vec                   | `python main.py --model Player2Vec --dataset_str dblp --gpu 0`                                                                     |
 | DBLP + FdGars                       | `python main.py --model FdGars --dataset_str dblp --gpu 0`                                                                         |
 | YelpChi + GraphSAGE                 | `cd algorithms/GraphSage` → `python supervised_train.py --train_prefix ../../dataset --file_name YelpChi.mat --sigmoid --gpu 0`    |
-| YelpChi + GraphConsis               | `cd algorithms/GraphConsis` → `python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --sigmoid --gpu 0` |
+| YelpChi + GraphConsis               | `cd algorithms/GraphConsis` → `python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --gpu 0`           |
 | DBLP + HACUD                        | `cd algorithms/HACUD` → `python main.py --dataset dblp --gpu 0 --epoch 100 --embed_size 16 --batch_size 64 --lr 1e-4`              |
 
 ---
@@ -1067,7 +1071,7 @@ python supervised_train.py `
 cd ../GraphConsis
 python supervised_train.py `
   --train_prefix ../../dataset/ --file_name YelpChi.mat `
-  --sigmoid --epochs 3 --context_dim 128 --gpu 0 --seed 123
+  --epochs 3 --gpu 0 --seed 123
 
 cd ../..
 ```
@@ -1188,7 +1192,7 @@ Every command below runs from the **repo root** with the venv active. On RunPod 
 
 **Folder names are built automatically** from the model, dataset, seed and training ratio, so no two commands in the benchmark write to the same folder, across models too. You can run the command list from top to bottom without anything being overwritten. Dataset names are normalised (`YelpChi.mat` / `yelp` → `yelpchi`, `fdcompcn` → `comp`), so every model uses the same six dataset folder names. You don't need `--run_tag`. If you add one, it is appended (`seed123_train10_<tag>`). Running the *same* command twice reuses its folder, which the loops below avoid by skipping finished runs.
 
-**Do not pass hyperparameter flags** (`--learning_rate`, `--weight_decay`, `--hid_dim`, `--epochs` for most models, ...) in benchmark runs. Explicit flags override both the paper and the tuned values. The one exception is GraphConsis: it gets `--sigmoid --epochs 500`, because its CLI default is only 10 epochs. Early stopping (patience 25) still ends it sooner.
+**Do not pass hyperparameter flags** (`--learning_rate`, `--weight_decay`, `--hid_dim`, `--epochs` for most models, ...) in benchmark runs. Explicit flags override both the paper and the tuned values. The one exception is GraphConsis: it gets `--epochs 500`, because its CLI default is only 10 epochs. Early stopping (patience 25) still ends it sooner.
 
 ### Time and memory limits (OOT / OOM)
 
@@ -1253,7 +1257,7 @@ for M in $MODELS GraphConsis; do for D in $DATASETS; do for R in $RATIOS; do for
   echo ">>> $M $D train=$R seed=$S"
   if [ "$M" = "GraphConsis" ]; then
     python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name "${GC_FILE[$D]}" \
-      --sigmoid --epochs 500 --seed $S --train_ratio $R --gpu 0 > "$LOG" 2>&1
+      --epochs 500 --seed $S --train_ratio $R --gpu 0 > "$LOG" 2>&1
   else
     python algorithms/$M/${M}_main.py --dataset $D --data_prefix dataset/ \
       --seed $S --train_ratio $R --gpu 0 > "$LOG" 2>&1
@@ -1286,7 +1290,7 @@ foreach ($M in $Models) { foreach ($D in $Datasets) { foreach ($R in $Ratios) { 
   if ((Test-Path "$run/metrics.json") -or (Test-Path "$run/OOT.txt") -or (Test-Path "$run/OOM.txt")) { continue }
   Write-Host ">>> $M $D train=$R seed=$S"
   if ($M -eq 'GraphConsis') {
-    python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name $GcFile[$D] --sigmoid --epochs 500 --seed $S --train_ratio $R --gpu 0 *> $log
+    python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name $GcFile[$D] --epochs 500 --seed $S --train_ratio $R --gpu 0 *> $log
   } else {
     python "algorithms/$M/${M}_main.py" --dataset $D --data_prefix dataset/ --seed $S --train_ratio $R --gpu 0 *> $log
   }
@@ -1301,7 +1305,7 @@ A single run looks like this (the full list is in [`docs/RUN_COMMANDS.md`](docs/
 
 ```bash
 python algorithms/BWGNN/BWGNN_main.py --dataset elliptic --data_prefix dataset/ --seed 123 --train_ratio 0.4 --gpu 0
-python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --sigmoid --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
+python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name YelpChi.mat --epochs 500 --seed 123 --train_ratio 0.4 --gpu 0
 ```
 
 ### Step 3: check the runs
@@ -2289,21 +2293,17 @@ Work from the **repo root** with the venv activated and datasets already in `dat
 
 ### GraphConsis
 
-Uses `--file_name`, not `--dataset`. Keep `--sigmoid`. Default epochs in the script is `10` (short). Other knobs stay at script defaults (`dim_1=128`, `batch_size=512`, `samples_1=25`, `samples_2=10`).
+Uses `--file_name`, not `--dataset`. Default epochs in the script is `10` (short). Other knobs stay at script defaults (`dim_1=128`, `batch_size=512`, `samples_1=25`, `samples_2=10`).
 
 ```bash
 cd algorithms/GraphConsis
 
-uv run python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --sigmoid --gpu 0 --seed 123 --learning_rate 0.01 --train_ratio 0.4 --epochs 500
-uv run python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --sigmoid --gpu 0 --seed 1234 --learning_rate 0.01 --train_ratio 0.4 --epochs 500 --batch_size 100000
-uv run python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --sigmoid --gpu 0 --seed 12345 --learning_rate 0.01 --train_ratio 0.4 --epochs 500 --batch_size 100000
-uv run python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --sigmoid --gpu 0 --seed 123456 --learning_rate 0.01 --train_ratio 0.4 --epochs 500 --batch_size 100000
-uv run python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --sigmoid --gpu 0 --seed 1234567 --learning_rate 0.01 --train_ratio 0.4 --epochs 500 --batch_size 100000
-uv run python supervised_train.py --train_prefix ../../dataset/ --file_name Amazon.mat --sigmoid --gpu 0 --seed 123 --learning_rate 0.01 --train_ratio 0.4 --epochs 500
-python supervised_train.py --train_prefix ../../dataset/ --file_name elliptic --sigmoid --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
-python supervised_train.py --train_prefix ../../dataset/ --file_name tfinance --sigmoid --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
-python supervised_train.py --train_prefix ../../dataset/ --file_name tsocial --sigmoid --gpu 0 --seed 123 --learning_rate 0.01 --train_ratio 0.4 --epochs 500 --batch_size 100000
-python supervised_train.py --train_prefix ../../dataset/ --file_name comp --sigmoid --gpu 0 --seed $SEED --learning_rate $LR --train_ratio $TRAIN_RATIO
+python supervised_train.py --train_prefix ../../dataset/ --file_name YelpChi.mat --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO --epochs 500
+python supervised_train.py --train_prefix ../../dataset/ --file_name Amazon.mat --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO --epochs 500
+python supervised_train.py --train_prefix ../../dataset/ --file_name elliptic --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO --epochs 500
+python supervised_train.py --train_prefix ../../dataset/ --file_name tfinance --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO --epochs 500
+python supervised_train.py --train_prefix ../../dataset/ --file_name tsocial --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO --epochs 500
+python supervised_train.py --train_prefix ../../dataset/ --file_name comp --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO --epochs 500
 
 cd ../..
 ```

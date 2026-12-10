@@ -196,7 +196,7 @@ def train(args=None):
                 best_state = copy.deepcopy(model.state_dict())
                 improved = True
         if improved:
-            stop_steps = 1
+            stop_steps = 0
         else:
             stop_steps += 1
         print('Epoch {:d} loss: {:.4f} (ce {:.4f} link {:.4f} attn {:.4f} bsl {:.4f}) '

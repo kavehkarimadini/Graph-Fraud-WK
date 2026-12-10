@@ -42,6 +42,7 @@ if ROOT not in sys.path:
 
 from utils import notebook_runner as nr  # noqa: E402
 from utils.hparam_spaces import search_space  # noqa: E402
+from utils.split import validation_only  # noqa: E402
 from utils.hparams import (  # noqa: E402
     DATASETS, PAPER_EVALUATED, REPO_ROOT, canonical_dataset, needs_tuning, policy_table,
     tuned_path,
@@ -181,11 +182,14 @@ def run_one(model, train_fn, defaults, trial_params, seed, args, log_file):
     if args.max_epochs is not None and params.get('epochs') is not None:
         params['epochs'] = min(int(params['epochs']), args.max_epochs)
     ns = argparse.Namespace(**params)
-    if args.verbose:
-        out = train_fn(ns)
-    else:
-        with contextlib.redirect_stdout(log_file):
+    # validation_only(): the runner's "test" split is the validation split, so tuning never
+    # reads test labels (see utils.split.validation_only).
+    with validation_only():
+        if args.verbose:
             out = train_fn(ns)
+        else:
+            with contextlib.redirect_stdout(log_file):
+                out = train_fn(ns)
     metrics = out[0] if isinstance(out, tuple) else out
     auc = metrics.get('valid_auprc') if isinstance(metrics, dict) else None
     return None if auc is None else float(auc)
@@ -232,8 +236,17 @@ def tune_pair(model, ds, args, seeds):
         with open(partial_path, 'r', encoding='utf-8') as f:
             partial = json.load(f)
         if partial.get('selection_metric', 'auroc') == SELECTION_METRIC:
-            done = partial.get('trials', [])
-            print('Resuming {} / {} from trial {}'.format(model, ds, len(done)))
+            # Keep saved trials only while they match this run's candidate list and seeds
+            # (same index, parameters and seed list); anything after the first mismatch
+            # (changed search space, seeds or sampler) is run again.
+            for i, rec in enumerate(partial.get('trials', [])):
+                if (i >= len(trials) or rec.get('trial') != i
+                        or json.dumps(rec.get('params'), sort_keys=True) != json.dumps(trials[i], sort_keys=True)
+                        or (rec.get('error') is None and rec.get('seeds') != list(seeds))):
+                    break
+                done.append(rec)
+            print('Resuming {} / {} from trial {} ({} saved trial(s) matched)'.format(
+                model, ds, len(done), len(done)))
         else:
             print('Not resuming {} / {}: the partial run ranked trials by AUROC; starting over'.format(model, ds))
 
@@ -270,6 +283,10 @@ def tune_pair(model, ds, args, seeds):
                     error = 'pruned after first seed'
                     break
             mean, std = _mean_std(aucs)
+            if error is None and (len(aucs) != len(seeds)
+                                  or any(a is None or not math.isfinite(a) for a in aucs)):
+                # A trial ranks only with a finite validation AUPRC for every scheduled seed.
+                error = 'missing or non-finite validation AUPRC for some seed'
             if error is not None:
                 mean = std = None
             rec = dict(trial=i, params=trial, seeds=seeds[:len(aucs)], valid_auprc=aucs,
