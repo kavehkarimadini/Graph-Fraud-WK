@@ -27,6 +27,12 @@ SPACES = {
         hidden=[16, 32, 64, 128], order=[2, 3, 4, 5, 7],        # Bernstein order M
         dropout=DROPOUT, beta=[0.5, 1.0],                       # marginal-loss weight
         learning_rate=[1e-4, 5e-4, 1e-3, 5e-3, 1e-2], weight_decay=[0.0, 1e-5, 1e-4, 1e-3]),
+    'APF': dict(                                                # APF App. H.4 search ranges
+        K=[2, 3], pt_lr=[1e-2, 1e-3, 1e-4], hid_dim=[32, 64],
+        activation=['ReLU', 'ELU', 'PReLU', 'Tanh'], conv_norm=['none', 'batch', 'layer'],
+        feat_trans=['no', 'l1', 'l2', 'bt'],                    # per-dataset in train.conf.yaml
+        weight_decay=[0.0, 1e-4, 1e-2],                         # fine-tuning weight decay
+        p_a=[0.0, 0.1, 0.2, 0.3, 0.4], p_n=[0.9, 1.0]),         # fix p_n high, search p_a
     'BSL': dict(
         hid_dim=[32, 64, 96, 128], batch_size=[128, 256, 512],
         alpha=[0.2, 0.4, 0.6, 0.8, 1.0], beta=[0.2, 0.4, 0.6, 0.8, 1.0],  # BSL Fig. 4 grid

@@ -50,6 +50,11 @@ PAPER_EVALUATED = {
         datasets={'yelpchi', 'elliptic'},
         source='AMNet (IJCAI 2022) Sec. 4.1: Yelp (R-U-R) and Elliptic; K = 2 filters, '
                'remaining values from the official code.'),
+    'APF': dict(
+        datasets={'yelpchi', 'amazon', 'tfinance', 'tsocial', 'elliptic'},
+        source='APF (ICLR 2026) App. H.4 + official train.conf.yaml: pre-training Adam with '
+               'patience 20, per-dataset filter order / lr / activation / norm; fine-tuning '
+               'Adam lr 0.01, 500 epochs, per-dataset weight decay and p_a / p_n.'),
     'BSL': dict(
         datasets={'yelpchi', 'amazon', 'elliptic', 'tfinance', 'tsocial'},
         source='BSL (AAAI 2024) Experiment Settings: Adam lr 0.01, weight decay 1e-5, '

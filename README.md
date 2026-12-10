@@ -199,9 +199,9 @@ Loaders keep **labeled** nodes only (~46.5k: 4,545 illicit / 42,019 licit), indu
 
 Multi-relation company graph from [Wu et al., CIKM 2023](https://dl.acm.org/doi/10.1145/3583780.3615067) (SplitGNN). Place `dataset/comp.dgl` (5,317 nodes, 57-d features, 559 fraud / 10.5%). Relations: C-I-C, C-S-C, C-P-C, plus a homogeneous union.
 
-Used by **GraphConsis** (`--file_name comp`, three non-homo relations), **BWGNN** (`--dataset comp`, homo edges), **SplitGNN** (`--dataset comp`, all relations + signed homo edges), **DGA-GNN**, **GLHAD**, **BSL**, **CARE-GNN**, **H2-FDetector**, **FRAUDRE**, **PC-GNN**, **SparseGAD**, **AMNet**, **GHRN**, **GGCN**, **TAM**, **GDN**, **IGSL**, **CGNN**, **H2IDE**, **CIE-GAD**, and **COFRAUD**. Loaded without importing DGL.
+Used by **GraphConsis** (`--file_name comp`, three non-homo relations), **BWGNN** (`--dataset comp`, homo edges), **SplitGNN** (`--dataset comp`, all relations + signed homo edges), **DGA-GNN**, **GLHAD**, **BSL**, **CARE-GNN**, **H2-FDetector**, **FRAUDRE**, **PC-GNN**, **SparseGAD**, **AMNet**, **GHRN**, **GGCN**, **TAM**, **GDN**, **IGSL**, **CGNN**, **H2IDE**, **CIE-GAD**, **COFRAUD**, and **APF**. Loaded without importing DGL.
 
-### Train / valid / test protocol (GraphConsis, BWGNN, SplitGNN, DGA-GNN, GLHAD, BSL, CARE-GNN, H2-FDetector, FRAUDRE, PC-GNN, SparseGAD, AMNet, GHRN, GGCN, TAM, GDN, IGSL, CGNN, H2IDE, CIE-GAD, COFRAUD, PMP, SEC-GFD)
+### Train / valid / test protocol (GraphConsis, BWGNN, SplitGNN, DGA-GNN, GLHAD, BSL, CARE-GNN, H2-FDetector, FRAUDRE, PC-GNN, SparseGAD, AMNet, GHRN, GGCN, TAM, GDN, IGSL, CGNN, H2IDE, CIE-GAD, COFRAUD, PMP, SEC-GFD, APF)
 
 All three models use the same stratified split of **labeled** nodes:
 
@@ -274,6 +274,7 @@ Each algorithm folder has its own `*_main.py` (or `supervised_train.py` / `main.
 | COFRAUD     | `cd algorithms/COFRAUD` then `python COFRAUD_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                      |
 | PMP         | `cd algorithms/PMP` then `python PMP_main.py --dataset amazon --gpu 0` (also `yelpchi`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                              |
 | SEC-GFD     | `cd algorithms/SEC_GFD` then `python SEC_GFD_main.py --dataset amazon --gpu 0` (also `yelpchi`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                      |
+| APF         | `cd algorithms/APF` then `python APF_main.py --dataset yelpchi --gpu 0` (also `amazon`,  `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                      |
 | HACUD       | `cd algorithms/HACUD` then `python main.py --dataset dblp --gpu 0 --epoch 100 --embed_size 16 --batch_size 64 --lr 1e-4`                                                                                        |
 
 ### Running on your own data
@@ -882,6 +883,21 @@ python COFRAUD_main.py --dataset comp --gpu 0
 cd ../..
 ```
 
+#### APF (`algorithms/APF/APF_main.py`)
+
+Anomaly-aware pre-training and fine-tuning (ICLR 2026), ported from the official DGL code. There are two stages. (1) Label-free DGI pre-training of a low-pass and a high-pass learnable Chebyshev filter; the high-pass branch is contrasted with the mean over each node's Rayleigh-Quotient-maximising neighbour subgraph (MRQSampler, vectorised). (2) Fine-tuning of a node- and dimension-wise gated fusion MLP on the frozen embeddings, with an anomaly-aware gate regulariser. Full-batch `torch.sparse`; no DGL; same 40/20/40 protocol.
+
+```powershell
+cd algorithms/APF
+python APF_main.py --dataset yelpchi --gpu 0
+python APF_main.py --dataset amazon --gpu 0
+python APF_main.py --dataset elliptic --gpu 0
+python APF_main.py --dataset tfinance --gpu 0
+python APF_main.py --dataset tsocial --gpu 0
+python APF_main.py --dataset comp --gpu 0
+cd ../..
+```
+
 #### PMP (`algorithms/PMP/PMP_main.py`)
 
 Partitioning Message Passing (ICLR 2024), implemented from `paper/papers-to-read/PMP.pdf` with the official code's details: neighbours are summed separately by their training label (fraud / benign / unlabelled), with root-specific weights, an adaptive fraud/benign mix for unlabelled neighbours, and one layer per relation followed by concatenation and an MLP. With one layer (the paper's setting) the partitioned neighbour sums are precomputed once, so training is mini-batched over nodes and scales to T-Social. No DGL; same 40/20/40 protocol.
@@ -1096,6 +1112,7 @@ Explicit command-line flags always win over tuned values. Every run prints, and 
 | Model       | YelpChi | Amazon | T-Finance | T-Social | Elliptic | FDCompCN |
 | ----------- | :-----: | :----: | :-------: | :------: | :------: | :------: |
 | AMNet       | paper   | tune   | tune      | tune     | paper    | tune     |
+| APF         | paper   | paper  | paper     | paper    | paper    | tune     |
 | BSL         | paper   | paper  | paper     | paper    | paper    | tune     |
 | BWGNN       | paper   | paper  | paper     | paper    | tune     | tune     |
 | CARE-GNN    | paper   | paper  | tune      | tune     | tune     | tune     |
@@ -1139,13 +1156,13 @@ Per-trial training output goes to `tuning_logs/<Model>/<dataset>.log` (git-ignor
 
 ## Running the Full Benchmark
 
-The benchmark is **23 models × 6 datasets × 4 training ratios × 5 seeds** (2,760 runs). Training does **not** tune automatically: a run on a dataset its paper did not evaluate uses `configs/tuned/<Model>/<dataset>.json` if it exists, and otherwise falls back to untuned defaults with a warning. So the order matters: **tune first, then train**.
+The benchmark is **24 models × 6 datasets × 4 training ratios × 5 seeds** (2,880 runs). Training does **not** tune automatically: a run on a dataset its paper did not evaluate uses `configs/tuned/<Model>/<dataset>.json` if it exists, and otherwise falls back to untuned defaults with a warning. So the order matters: **tune first, then train**.
 
 Every command below runs from the **repo root** with the venv active. On RunPod (Linux) run them inside `tmux` (see [`docs/RUNPOD.md`](docs/RUNPOD.md)). The complete explicit list, one line per run, is in **[`docs/RUN_COMMANDS.md`](docs/RUN_COMMANDS.md)**. Regenerate it with `python docs/make_run_commands.py`.
 
 | Setting        | Values |
 | -------------- | ------ |
-| Models         | AMNet, BSL, BWGNN, CAREGNN, CGNN, CIEGAD, COFRAUD, DGAGNN, FRAUDRE, GDN, GGCN, GHRN, GLHAD, GraphConsis, H2FDetector, H2IDE, IGSL, PCGNN, PMP, SEC_GFD, SparseGAD, SplitGNN, TAM |
+| Models         | AMNet, APF, BSL, BWGNN, CAREGNN, CGNN, CIEGAD, COFRAUD, DGAGNN, FRAUDRE, GDN, GGCN, GHRN, GLHAD, GraphConsis, H2FDetector, H2IDE, IGSL, PCGNN, PMP, SEC_GFD, SparseGAD, SplitGNN, TAM |
 | Datasets       | `yelpchi`, `amazon`, `tfinance`, `tsocial`, `elliptic`, `comp` (FDCompCN) |
 | Training ratio | `0.1`, `0.2`, `0.3`, `0.4` (valid 20% / test 40% fixed) |
 | Seeds          | `123`, `1234`, `12345`, `123456`, `1234567` |
@@ -1180,11 +1197,11 @@ Every run is checked against two limits (`utils/run_guard.py`):
 ls dataset/YelpChi.mat dataset/Amazon.mat dataset/tfinance dataset/tsocial dataset/comp.dgl dataset/elliptic_bitcoin_dataset/
 ```
 
-### Step 1: tune the pairs without paper settings (77 pairs, once)
+### Step 1: tune the pairs without paper settings (78 pairs, once)
 
 ```bash
 python tune_hparams.py --list                 # TUNE = still to do, tuned = done, paper = never tuned
-python tune_hparams.py --all --gpu 0          # all 77 pairs: 20 trials x 5 seeds each on the 40% split
+python tune_hparams.py --all --gpu 0          # all 78 pairs: 20 trials x 5 seeds each on the 40% split
 python tune_hparams.py --all --resume --gpu 0 # after an interruption: finished pairs are skipped, the open one resumes
 python tune_hparams.py --list                 # repeat until no TUNE cell is left
 ```
@@ -1205,7 +1222,7 @@ Commit the resulting `configs/tuned/**/*.json` (or copy them to every machine th
 
 ```bash
 mkdir -p logs
-MODELS="AMNet BSL BWGNN CAREGNN CGNN CIEGAD COFRAUD DGAGNN FRAUDRE GDN GGCN GHRN GLHAD H2FDetector H2IDE IGSL PCGNN PMP SEC_GFD SparseGAD SplitGNN TAM"
+MODELS="AMNet APF BSL BWGNN CAREGNN CGNN CIEGAD COFRAUD DGAGNN FRAUDRE GDN GGCN GHRN GLHAD H2FDetector H2IDE IGSL PCGNN PMP SEC_GFD SparseGAD SplitGNN TAM"
 DATASETS="yelpchi amazon tfinance tsocial elliptic comp"
 RATIOS="0.1 0.2 0.3 0.4"
 SEEDS="123 1234 12345 123456 1234567"
@@ -1239,7 +1256,7 @@ To run a subset, shorten `MODELS` / `DATASETS` (e.g. `MODELS="BWGNN"`, `DATASETS
 
 ```powershell
 New-Item -ItemType Directory -Force logs | Out-Null
-$Models   = 'AMNet','BSL','BWGNN','CAREGNN','CGNN','CIEGAD','COFRAUD','DGAGNN','FRAUDRE','GDN','GGCN','GHRN','GLHAD','H2FDetector','H2IDE','IGSL','PCGNN','PMP','SEC_GFD','SparseGAD','SplitGNN','TAM','GraphConsis'
+$Models   = 'AMNet','APF','BSL','BWGNN','CAREGNN','CGNN','CIEGAD','COFRAUD','DGAGNN','FRAUDRE','GDN','GGCN','GHRN','GLHAD','H2FDetector','H2IDE','IGSL','PCGNN','PMP','SEC_GFD','SparseGAD','SplitGNN','TAM','GraphConsis'
 $Datasets = 'yelpchi','amazon','tfinance','tsocial','elliptic','comp'
 $Ratios   = 0.1,0.2,0.3,0.4
 $Seeds    = 123,1234,12345,123456,1234567
@@ -1745,6 +1762,29 @@ Same as GraphSAGE, plus:
 | `--epochs`          | `500`       | Max epochs, early stop on valid AUPRC with patience 50 (T-Social: 200 / 20)                   |
 | `--gpu`             | `0`         | Device                                                                                      |
 
+### APF (`algorithms/APF/APF_main.py`)
+
+Defaults are the official `train.conf.yaml` values on YelpChi / Amazon / T-Finance / T-Social / Elliptic (see `algorithms/APF/README.md`); on FDCompCN they come from `configs/tuned/APF/comp.json`.
+
+| Argument          | Default      | Description                                                                         |
+| ----------------- | ------------ | ----------------------------------------------------------------------------------- |
+| `--dataset`       | `yelpchi`    | `yelpchi` / `amazon` / `elliptic` / `tfinance` / `tsocial` / `comp`                 |
+| `--train_ratio`   | `0.4`        | Train fraction of labeled nodes (valid/test fixed 20/40)                            |
+| `--hid_dim`       | `32`         | Representation size `e`                                                             |
+| `--K`             | dataset      | Chebyshev filter order (2 or 3)                                                     |
+| `--activation`    | dataset      | Encoder activation (`ReLU` / `ELU` / `PReLU` / `Tanh` / `Identity`)                 |
+| `--conv_norm`     | dataset      | Standardise after each propagation: `none` / `batch` / `layer`                      |
+| `--feat_trans`    | dataset      | Feature transform: `no` / `l1` / `l2` / `bt` (standardise) / `row`                  |
+| `--pt_lr` / `--pt_wd` | dataset  | Pre-training Adam learning rate / weight decay                                      |
+| `--pt_epochs`     | dataset      | Max pre-training epochs (early stop on the loss, `--pt_patience 20`)                |
+| `--finetune`      | `NDAdaptive` | Fusion head (APF); ablations `WoReg`, `Low`, `High`, `Mean`, `Concat`, `Scalar`, `Vector`, `Attention` |
+| `--p_a` / `--p_n` | dataset      | Gate targets of the anomaly-aware regulariser for anomalies / normal nodes          |
+| `--learning_rate` | `0.01`       | Fine-tuning Adam learning rate                                                      |
+| `--weight_decay`  | dataset      | Fine-tuning weight decay                                                            |
+| `--epochs`        | `500`        | Fine-tuning epochs; best valid AUPRC (checked every `--eval_interval 5`) is kept    |
+| `--early_stop`    | `0`          | Fine-tuning patience in epochs (0 = all epochs, as the paper)                       |
+| `--gpu`           | `0`          | Device                                                                              |
+
 ### PMP (`algorithms/PMP/PMP_main.py`)
 
 Defaults are the paper's App. D.4 Table 5 values on YelpChi / Amazon / T-Finance / T-Social; on Elliptic / FDCompCN they come from `configs/tuned/PMP/<dataset>.json`.
@@ -1832,6 +1872,7 @@ Defaults are the released code's values on YelpChi / Amazon / T-Finance / T-Soci
 | **COFRAUD**     | [Don't Ignore Alienation and Marginalization: Correlating Fraud Detection](https://doi.org/10.24963/ijcai.2023/551)                                                                  | IJCAI 2023 | [BibTex](algorithms/COFRAUD/README.md#paper)                                          |
 | **PMP**         | [Partitioning Message Passing for Graph Fraud Detection](https://github.com/Xtra-Computing/PMP) | ICLR 2024 | [BibTex](algorithms/PMP/README.md#paper) |
 | **SEC-GFD**     | Revisiting Graph-based Fraud Detection in Sight of Heterophily and Spectrum | AAAI 2024 | [BibTex](algorithms/SEC_GFD/README.md#paper) |
+| **APF**         | [Towards Anomaly-Aware Pre-Training and Fine-Tuning for Graph Anomaly Detection](https://openreview.net/forum?id=mAVEAimDwV) | ICLR 2026 | [BibTex](algorithms/APF/README.md#paper) |
 
 ### Backend notes (PyTorch Geometric)
 
@@ -1860,6 +1901,7 @@ Defaults are the released code's values on YelpChi / Amazon / T-Finance / T-Soci
 - **COFRAUD:** per-relation tanh frequency attention with degree-normalised residual aggregation (CSR gathers) + inter-relation crossing + relation-semantic fusion; full-batch multi-relation (no DGL / PyG)
 - **PMP:** label-partitioned neighbour sums (fraud / benign / unlabelled) with root-specific weight generators and an adaptive unlabelled mix, one layer per relation + concatenation MLP; one-layer sums precomputed with `scipy.sparse`, so training is mini-batched over nodes (no DGL)
 - **SEC-GFD:** Beta-wavelet band-pass + high-pass Laplacian filters over shared `torch.sparse` Laplacian powers + GCN-based local environmental constraint loss; full-batch (no DGL)
+- **APF:** low- / high-pass learnable Chebyshev filters on a `torch.sparse` CSR Laplacian (basis of the raw features computed once) + DGI pre-training against global and Rayleigh-Quotient-subgraph summaries (vectorised MRQSampler) + gated fusion fine-tuning with a gate regulariser (no DGL)
 - **GAS / SemiGNN / GEM / HACUD:** custom PyTorch modules with sparse / dense graph ops
 
 ---
@@ -1899,6 +1941,7 @@ Defaults are the released code's values on YelpChi / Amazon / T-Finance / T-Soci
 | **COFRAUD**     | Opinion Fraud   | Heterogeneous | Intra/inter relation attention + fusion |
 | **PMP**         | Opinion / Financial Fraud | Heterogeneous | Label-partitioned message passing |
 | **SEC-GFD**     | Opinion / Financial Fraud | Homogeneous   | Hybrid spectral filters + environment loss |
+| **APF**         | Graph Anomaly (few labels) | Homogeneous  | Dual Chebyshev filters + DGI pre-training + gated fine-tuning |
 
 ---
 
@@ -2690,6 +2733,25 @@ uv run python COFRAUD_main.py --dataset comp --gpu 0 --seed 1234 --train_ratio 0
 uv run python COFRAUD_main.py --dataset comp --gpu 0 --seed 12345 --train_ratio 0.1 --epochs 500
 uv run python COFRAUD_main.py --dataset comp --gpu 0 --seed 123456 --train_ratio 0.1 --epochs 500
 uv run python COFRAUD_main.py --dataset comp --gpu 0 --seed 1234567 --train_ratio 0.1 --epochs 500
+
+cd ../..
+```
+
+---
+
+### APF
+
+Per-dataset defaults come from the official `train.conf.yaml` (hidden 32; filter order, activation, feature transform, pre-training lr and gate targets `p_a` / `p_n` vary). FDCompCN uses `configs/tuned/APF/comp.json`. Pass no learning-rate flag: `--learning_rate` is the fine-tuning lr (`0.01` everywhere), and pre-training uses `--pt_lr`.
+
+```bash
+cd algorithms/APF
+
+python APF_main.py --dataset yelpchi --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
+python APF_main.py --dataset amazon --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
+python APF_main.py --dataset elliptic --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
+python APF_main.py --dataset tfinance --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
+python APF_main.py --dataset tsocial --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
+python APF_main.py --dataset comp --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
 
 cd ../..
 ```

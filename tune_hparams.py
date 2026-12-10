@@ -54,6 +54,7 @@ SELECTION_METRIC = 'auprc'   # validation metric that ranks trials (the mains ea
 # model -> (notebook_runner defaults function, module with ``train(args)``)
 MODELS = {
     'AMNet': ('_amnet_defaults', 'algorithms.AMNet.AMNet_main'),
+    'APF': ('_apf_defaults', 'algorithms.APF.APF_main'),
     'BSL': ('_bsl_defaults', 'algorithms.BSL.BSL_main'),
     'BWGNN': ('_bwgnn_defaults', 'algorithms.BWGNN.BWGNN_main'),
     'CAREGNN': ('_caregnn_defaults', 'algorithms.CAREGNN.CAREGNN_main'),
