@@ -49,10 +49,6 @@ SPACES = {
         emb_size=[32, 64, 128], tau=[0.01, 0.1, 0.5, 0.8], lam=[0.5, 1.0, 2.0],
         beta=[0.5, 1.0, 2.0], batch_size=[16, 64, 256],
         learning_rate=[1e-3, 5e-3, 1e-2, 5e-2], weight_decay=[0.0, 1e-5, 1e-4, 1e-3]),
-    'CIEGAD': dict(
-        hidden=[8, 16, 32, 64], order=[2, 4, 6, 8, 10, 12],     # CIE-GAD Fig. 7 ranges
-        gamma=[0.0, 0.5, 1.0, 1.5, 2.0], dropout=DROPOUT,
-        learning_rate=[1e-3, 5e-3, 1e-2, 5e-2], weight_decay=[0.0, 5e-5, 1e-4, 1e-3]),
     'COFRAUD': dict(
         hidden=[16, 32, 64, 128], n_layers=[1, 2],              # COFRAUD Table 3
         n_heads=[2, 4, 8], dropout=[0.0, 0.2, 0.5],
@@ -65,6 +61,10 @@ SPACES = {
         embed_dim=[16, 32, 64, 128], hidden_dim=[32, 64, 128], n_layers=[1, 2, 3],
         batch_size=BATCH, learning_rate=[1e-3, 5e-3, 1e-2, 5e-2, 1e-1],
         weight_decay=[0.0, 1e-5, 1e-4, 1e-3]),
+    'GAGA': dict(                                               # GAGA Table 8 values as anchors
+        emb_dim=[16, 32, 64], ff_dim=[64, 128, 256], n_layers=[1, 2, 3], n_heads=[2, 4],
+        n_hops=[1, 2], dropout=[0.0, 0.1, 0.2], batch_size=[256, 512, 1024],
+        learning_rate=[1e-4, 5e-4, 1e-3, 5e-3], weight_decay=[0.0, 1e-5, 1e-4, 1e-3]),
     'GDN': dict(
         emb_size=[32, 64, 128], topk=[5, 10, 20], beta=[0.05, 0.1, 0.5],
         batch_size=BATCH, learning_rate=[1e-3, 5e-3, 1e-2], weight_decay=[1e-4, 1e-3, 1e-2]),
@@ -137,9 +137,9 @@ DATASET_OVERRIDES = {
         'BWGNN': dict(hid_dim=[10, 16, 32]),
         'CAREGNN': dict(emb_size=[16, 32, 64]),
         'CGNN': dict(emb_size=[32, 64], batch_size=[1024, 4096]),
-        'CIEGAD': dict(hidden=[8, 16, 32], order=[2, 4, 6]),
         'COFRAUD': dict(hidden=[16, 32], n_heads=[2, 4]),
         'DGAGNN': dict(n_hidden=[16, 32, 64]),
+        'GAGA': dict(emb_dim=[16, 32], batch_size=[4096, 8192]),
         'GDN': dict(topk=[2, 3, 5], emb_size=[32, 64]),           # 10 features
         'GFGAD': dict(hidden=[32, 64], gnf_layers=[1, 2], d_steps=[5, 10], t_steps=[5, 10]),
         'GGCN': dict(hidden=[10, 16, 32], nlayers=[2]),

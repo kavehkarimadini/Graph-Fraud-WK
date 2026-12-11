@@ -71,10 +71,6 @@ PAPER_EVALUATED = {
         datasets={'yelpchi', 'amazon', 'tfinance', 'elliptic'},
         source='CGNN (AAAI 2025) Implementation Details: lr 0.01, weight decay 1e-4, '
                'embedding 64, batch 16, lambda = beta = 1, tau 0.8 (T-Finance) / 0.01.'),
-    'CIEGAD': dict(
-        datasets={'yelpchi', 'amazon', 'tfinance', 'elliptic'},
-        source='CIE-GAD (TCYB 2025) Sec. V-B: embedding 32, 1000 epochs, gamma 1, '
-               'K = 12 (T-Finance) / 6.'),
     'COFRAUD': dict(
         datasets={'yelpchi', 'amazon'},
         source='COFRAUD (IJCAI 2023) Sec. 4.4-4.5: hidden 32, 2 layers, batch 1024; '
@@ -87,6 +83,12 @@ PAPER_EVALUATED = {
         datasets={'yelpchi', 'amazon'},
         source='FRAUDRE (ICDM 2021) Sec. V-A3: embedding 64, 2 layers, batch 256 / 1024, '
                'lr 0.1 (Amazon) / 0.001 (YelpChi).'),
+    'GAGA': dict(
+        datasets={'yelpchi', 'amazon'},
+        source='GAGA (WWW 2023) Sec. 5.4 / App. A.4 Table 8 + official configs/*_paper.json: '
+               'Adam lr 1e-3, weight decay 1e-4, 2 hops, 4 heads, 500 epochs, patience 100; '
+               'YelpChi emb 32 / ff 128 / 3 layers / dropout 0.1 / batch 512, Amazon emb 16 / '
+               'ff 64 / 2 layers / dropout 0 / batch 256.'),
     'GFGAD': dict(
         datasets={'amazon'},
         source='GFGAD (TPAMI 2026) Sec. VI-D: 2-layer GCNs with 128 hidden units, alpha 1, '

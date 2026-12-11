@@ -199,9 +199,9 @@ Loaders keep **labeled** nodes only (~46.5k: 4,545 illicit / 42,019 licit), indu
 
 Multi-relation company graph from [Wu et al., CIKM 2023](https://dl.acm.org/doi/10.1145/3583780.3615067) (SplitGNN). Place `dataset/comp.dgl` (5,317 nodes, 57-d features, 559 fraud / 10.5%). Relations: C-I-C, C-S-C, C-P-C, plus a homogeneous union.
 
-Used by **GraphConsis** (`--file_name comp`, three non-homo relations), **BWGNN** (`--dataset comp`, homo edges), **SplitGNN** (`--dataset comp`, all relations + signed homo edges), **DGA-GNN**, **GLHAD**, **BSL**, **CARE-GNN**, **H2-FDetector**, **FRAUDRE**, **PC-GNN**, **SparseGAD**, **AMNet**, **GHRN**, **GGCN**, **TAM**, **GDN**, **IGSL**, **CGNN**, **H2IDE**, **CIE-GAD**, **COFRAUD**, **APF**, and **GFGAD**. Loaded without importing DGL.
+Used by **GraphConsis** (`--file_name comp`, three non-homo relations), **BWGNN** (`--dataset comp`, homo edges), **SplitGNN** (`--dataset comp`, all relations + signed homo edges), **DGA-GNN**, **GLHAD**, **BSL**, **CARE-GNN**, **H2-FDetector**, **FRAUDRE**, **PC-GNN**, **SparseGAD**, **AMNet**, **GHRN**, **GGCN**, **TAM**, **GDN**, **IGSL**, **CGNN**, **H2IDE**, **GAGA**, **COFRAUD**, **APF**, and **GFGAD**. Loaded without importing DGL.
 
-### Train / valid / test protocol (GraphConsis, BWGNN, SplitGNN, DGA-GNN, GLHAD, BSL, CARE-GNN, H2-FDetector, FRAUDRE, PC-GNN, SparseGAD, AMNet, GHRN, GGCN, TAM, GDN, IGSL, CGNN, H2IDE, CIE-GAD, COFRAUD, PMP, SEC-GFD, APF, GFGAD)
+### Train / valid / test protocol (GraphConsis, BWGNN, SplitGNN, DGA-GNN, GLHAD, BSL, CARE-GNN, H2-FDetector, FRAUDRE, PC-GNN, SparseGAD, AMNet, GHRN, GGCN, TAM, GDN, IGSL, CGNN, H2IDE, GAGA, COFRAUD, PMP, SEC-GFD, APF, GFGAD)
 
 All three models use the same stratified split of **labeled** nodes:
 
@@ -282,7 +282,7 @@ Each algorithm folder has its own `*_main.py` (or `supervised_train.py` / `main.
 | IGSL       | `cd algorithms/IGSL` then `python IGSL_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                          |
 | CGNN        | `cd algorithms/CGNN` then `python CGNN_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`; `--n_black 1` / `5` for the paper few-label split)                         |
 | H2IDE       | `cd algorithms/H2IDE` then `python H2IDE_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                          |
-| CIE-GAD     | `cd algorithms/CIEGAD` then `python CIEGAD_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                        |
+| GAGA        | `cd algorithms/GAGA` then `python GAGA_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                        |
 | COFRAUD     | `cd algorithms/COFRAUD` then `python COFRAUD_main.py --dataset yelpchi --gpu 0` (also `amazon`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                      |
 | PMP         | `cd algorithms/PMP` then `python PMP_main.py --dataset amazon --gpu 0` (also `yelpchi`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                              |
 | SEC-GFD     | `cd algorithms/SEC_GFD` then `python SEC_GFD_main.py --dataset amazon --gpu 0` (also `yelpchi`, `elliptic`, `tfinance`, `tsocial`, `comp`)                                                                      |
@@ -858,18 +858,18 @@ python H2IDE_main.py --dataset comp --gpu 0
 cd ../..
 ```
 
-#### CIE-GAD (`algorithms/CIEGAD/CIEGAD_main.py`)
+#### GAGA (`algorithms/GAGA/GAGA_main.py`)
 
-Correlation Information Enhanced GAD via Hypergraph Transformation (IEEE TCYB 2025), implemented from the paper (no official code): Jacobi spectral filters with node-level attention fusion (SCNAF), dual-hypergraph co-occurrence convolution (HCRE), and deep supervision. Full-batch training on the homogeneous union graph; same 40/20/40 protocol.
+Group AGgregation enhanced TrAnsformer (WWW 2023), ported from the authors' PyTorch release: each node's per-relation, per-hop neighbourhood is split into benign / fraud / unknown groups by the training labels and mean-aggregated into a feature sequence (precomputed once per split and cached in `cache/GAGA/`), which a Transformer encoder with hop / relation / group encodings classifies. Same 40/20/40 protocol.
 
 ```powershell
-cd algorithms/CIEGAD
-python CIEGAD_main.py --dataset yelpchi --gpu 0
-python CIEGAD_main.py --dataset amazon --gpu 0
-python CIEGAD_main.py --dataset elliptic --gpu 0
-python CIEGAD_main.py --dataset tfinance --gpu 0
-python CIEGAD_main.py --dataset tsocial --gpu 0
-python CIEGAD_main.py --dataset comp --gpu 0
+cd algorithms/GAGA
+python GAGA_main.py --dataset yelpchi --gpu 0
+python GAGA_main.py --dataset amazon --gpu 0
+python GAGA_main.py --dataset elliptic --gpu 0
+python GAGA_main.py --dataset tfinance --gpu 0
+python GAGA_main.py --dataset tsocial --gpu 0
+python GAGA_main.py --dataset comp --gpu 0
 cd ../..
 ```
 
@@ -1137,10 +1137,10 @@ Explicit command-line flags always win over tuned values. Every run prints, and 
 | BWGNN       | paper   | paper  | paper     | paper    | tune     | tune     |
 | CARE-GNN    | paper   | paper  | tune      | tune     | tune     | tune     |
 | CGNN        | paper   | paper  | paper     | tune     | paper    | tune     |
-| CIE-GAD     | paper   | paper  | paper     | tune     | paper    | tune     |
 | COFRAUD     | paper   | paper  | tune      | tune     | tune     | tune     |
 | DGA-GNN     | paper   | paper  | paper     | paper    | paper    | tune     |
 | FRAUDRE     | paper   | paper  | tune      | tune     | tune     | tune     |
+| GAGA        | paper   | paper  | tune      | tune     | tune     | tune     |
 | GDN ¹       | tune    | tune   | tune      | tune     | tune     | tune     |
 | GFGAD       | tune    | paper  | tune      | tune     | tune     | tune     |
 | GGCN        | tune    | tune   | tune      | tune     | tune     | tune     |
@@ -1183,7 +1183,7 @@ Every command below runs from the **repo root** with the venv active. On RunPod 
 
 | Setting        | Values |
 | -------------- | ------ |
-| Models         | AMNet, APF, BSL, BWGNN, CAREGNN, CGNN, CIEGAD, COFRAUD, DGAGNN, FRAUDRE, GDN, GFGAD, GGCN, GHRN, GLHAD, GraphConsis, H2FDetector, H2IDE, IGSL, PCGNN, PMP, SEC_GFD, SparseGAD, SplitGNN, TAM |
+| Models         | AMNet, APF, BSL, BWGNN, CAREGNN, CGNN, COFRAUD, DGAGNN, FRAUDRE, GAGA, GDN, GFGAD, GGCN, GHRN, GLHAD, GraphConsis, H2FDetector, H2IDE, IGSL, PCGNN, PMP, SEC_GFD, SparseGAD, SplitGNN, TAM |
 | Datasets       | `yelpchi`, `amazon`, `tfinance`, `tsocial`, `elliptic`, `comp` (FDCompCN) |
 | Training ratio | `0.1`, `0.2`, `0.3`, `0.4` (valid 20% / test 40% fixed) |
 | Seeds          | `123`, `1234`, `12345`, `123456`, `1234567` |
@@ -1219,11 +1219,11 @@ Every run is checked against two limits (`utils/run_guard.py`):
 ls dataset/YelpChi.mat dataset/Amazon.mat dataset/tfinance dataset/tsocial dataset/comp.dgl dataset/elliptic_bitcoin_dataset/
 ```
 
-### Step 1: tune the pairs without paper settings (83 pairs, once)
+### Step 1: tune the pairs without paper settings (85 pairs, once)
 
 ```bash
 python tune_hparams.py --list                 # TUNE = still to do, tuned = done, paper = never tuned
-python tune_hparams.py --all --gpu 0          # all 83 pairs: 20 trials x 5 seeds each on the 40% split
+python tune_hparams.py --all --gpu 0          # all 85 pairs: 20 trials x 5 seeds each on the 40% split
 python tune_hparams.py --all --resume --gpu 0 # after an interruption: finished pairs are skipped, the open one resumes
 python tune_hparams.py --list                 # repeat until no TUNE cell is left
 ```
@@ -1244,7 +1244,7 @@ Commit the resulting `configs/tuned/**/*.json` (or copy them to every machine th
 
 ```bash
 mkdir -p logs
-MODELS="AMNet APF BSL BWGNN CAREGNN CGNN CIEGAD COFRAUD DGAGNN FRAUDRE GDN GFGAD GGCN GHRN GLHAD H2FDetector H2IDE IGSL PCGNN PMP SEC_GFD SparseGAD SplitGNN TAM"
+MODELS="AMNet APF BSL BWGNN CAREGNN CGNN COFRAUD DGAGNN FRAUDRE GAGA GDN GFGAD GGCN GHRN GLHAD H2FDetector H2IDE IGSL PCGNN PMP SEC_GFD SparseGAD SplitGNN TAM"
 DATASETS="yelpchi amazon tfinance tsocial elliptic comp"
 RATIOS="0.1 0.2 0.3 0.4"
 SEEDS="123 1234 12345 123456 1234567"
@@ -1278,7 +1278,7 @@ To run a subset, shorten `MODELS` / `DATASETS` (e.g. `MODELS="BWGNN"`, `DATASETS
 
 ```powershell
 New-Item -ItemType Directory -Force logs | Out-Null
-$Models   = 'AMNet','APF','BSL','BWGNN','CAREGNN','CGNN','CIEGAD','COFRAUD','DGAGNN','FRAUDRE','GDN','GFGAD','GGCN','GHRN','GLHAD','H2FDetector','H2IDE','IGSL','PCGNN','PMP','SEC_GFD','SparseGAD','SplitGNN','TAM','GraphConsis'
+$Models   = 'AMNet','APF','BSL','BWGNN','CAREGNN','CGNN','COFRAUD','DGAGNN','FRAUDRE','GAGA','GDN','GFGAD','GGCN','GHRN','GLHAD','H2FDetector','H2IDE','IGSL','PCGNN','PMP','SEC_GFD','SparseGAD','SplitGNN','TAM','GraphConsis'
 $Datasets = 'yelpchi','amazon','tfinance','tsocial','elliptic','comp'
 $Ratios   = 0.1,0.2,0.3,0.4
 $Seeds    = 123,1234,12345,123456,1234567
@@ -1741,25 +1741,25 @@ Same as GraphSAGE, plus:
 | `--epochs`           | `500`       | Max epochs, early stop on valid AUPRC with patience 100 (T-Social: 50 / 10)                    |
 | `--gpu`              | `0`         | Device                                                                                       |
 
-### CIE-GAD (`algorithms/CIEGAD/CIEGAD_main.py`)
+### GAGA (`algorithms/GAGA/GAGA_main.py`)
 
 | Argument            | Default     | Description                                                                                 |
 | ------------------- | ----------- | ------------------------------------------------------------------------------------------- |
 | `--dataset`         | `yelpchi`   | `yelpchi` / `amazon` / `elliptic` / `tfinance` / `tsocial` / `comp`                         |
-| `--train_ratio`     | `0.4`       | Train fraction of labeled nodes (valid/test fixed 20/40)                                    |
-| `--hidden`          | `32`        | Embedding size `C`                                                                          |
-| `--order`           | per dataset | Jacobi order `K` (T-Finance `12`, others `6`)                                               |
-| `--gamma`           | `1`         | Deep-supervision weight (`0` = w/o DS)                                                      |
-| `--jacobi_a` / `--jacobi_b` | `1` / `1` | Jacobi weights (paper leaves values open; learnable by default)                       |
-| `--learn_jacobi`    | `1`         | `1` = learn `a,b` (clamped `> -1`); `0` = keep them fixed                                   |
-| `--no_scnaf`        | off         | Drop Jacobi filters (w/o SCNAF)                                                             |
-| `--no_naf`          | off         | One scalar `α_k` per filter (w/o NAF)                                                       |
-| `--no_hcre`         | off         | Classify from `Z̃` only (w/o HCRE)                                                          |
-| `--thres`           | `0.5`       | Decision threshold on the fraud probability                                                 |
-| `--learning_rate`   | `0.01`      | Adam learning rate (not reported in the paper)                                              |
-| `--weight_decay`    | `5e-5`      | Adam weight decay                                                                           |
-| `--feat_norm`       | `standard`  | `row` / `standard` / `none`                                                                 |
-| `--epochs`          | `1000`      | Max epochs, early stop on valid AUPRC with patience 100 (T-Social: 200 / 20)                  |
+| `--train_ratio`     | `0.4`       | Train fraction of labeled nodes (valid/test fixed 20/40); only training labels are grouped  |
+| `--emb_dim`         | per dataset | Encoding / Transformer width (YelpChi `32`, Amazon `16`)                                    |
+| `--ff_dim`          | per dataset | Transformer feed-forward size (YelpChi `128`, Amazon `64`)                                  |
+| `--n_layers`        | per dataset | Transformer layers (YelpChi `3`, Amazon `2`)                                                |
+| `--n_heads`         | `4`         | Attention heads (must divide `--emb_dim`)                                                   |
+| `--n_hops`          | `2`         | Hops `K` of group aggregation                                                               |
+| `--fanouts`         | empty       | Neighbours sampled per hop, e.g. `-1,50` (empty = full neighbourhoods, as in the paper)     |
+| `--dropout`         | per dataset | YelpChi `0.1`, Amazon `0`                                                                   |
+| `--batch_size`      | per dataset | YelpChi `512`, Amazon `256` (T-Social fallback `4096`)                                      |
+| `--feat_norm`       | per dataset | `row` (release `--norm_feat`, YelpChi / Amazon) / `standard` / `none`                       |
+| `--seq_cache`       | `cache/GAGA`| Cache folder for the group-aggregated sequences (empty = no cache)                           |
+| `--learning_rate`   | `1e-3`      | Adam learning rate                                                                          |
+| `--weight_decay`    | `1e-4`      | Adam weight decay                                                                           |
+| `--epochs`          | `500`       | Max epochs; early stop on valid AUPRC with patience 100 (T-Social fallback: 100 / 10)       |
 | `--gpu`             | `0`         | Device                                                                                      |
 
 ### COFRAUD (`algorithms/COFRAUD/COFRAUD_main.py`)
@@ -1912,11 +1912,11 @@ Defaults are the released code's values on YelpChi / Amazon / T-Finance / T-Soci
 | **IGSL**       | [Improving fraud detection via imbalanced graph structure learning](https://doi.org/10.1007/s10994-023-06464-0)                                                                          | Machine Learning 2024 | [BibTex](algorithms/IGSL/README.md#paper)                                 |
 | **CGNN**        | [Context-aware Graph Neural Network for Graph-based Fraud Detection with Extremely Limited Labels](https://doi.org/10.1609/aaai.v39i11.33319)                                            | AAAI 2025  | [BibTex](algorithms/CGNN/README.md#paper)                                             |
 | **H2IDE**       | [Nowhere to H²IDE: Fraud Detection From Multi-Relation Graphs via Disentangled Homophily and Heterophily Identification](https://doi.org/10.1109/TKDE.2024.3523107)                 | TKDE 2025  | [BibTex](algorithms/H2IDE/README.md#paper)                                            |
-| **CIE-GAD**     | [Correlation Information Enhanced Graph Anomaly Detection via Hypergraph Transformation](https://doi.org/10.1109/TCYB.2025.3558941)                                                  | TCYB 2025  | [BibTex](algorithms/CIEGAD/README.md#paper)                                           |
 | **COFRAUD**     | [Don't Ignore Alienation and Marginalization: Correlating Fraud Detection](https://doi.org/10.24963/ijcai.2023/551)                                                                  | IJCAI 2023 | [BibTex](algorithms/COFRAUD/README.md#paper)                                          |
 | **PMP**         | [Partitioning Message Passing for Graph Fraud Detection](https://github.com/Xtra-Computing/PMP) | ICLR 2024 | [BibTex](algorithms/PMP/README.md#paper) |
 | **SEC-GFD**     | Revisiting Graph-based Fraud Detection in Sight of Heterophily and Spectrum | AAAI 2024 | [BibTex](algorithms/SEC_GFD/README.md#paper) |
 | **APF**         | [Towards Anomaly-Aware Pre-Training and Fine-Tuning for Graph Anomaly Detection](https://openreview.net/forum?id=mAVEAimDwV) | ICLR 2026 | [BibTex](algorithms/APF/README.md#paper) |
+| **GAGA**        | [Label Information Enhanced Fraud Detection against Low Homophily in Graphs](https://doi.org/10.1145/3543507.3583373) | WWW 2023 | [BibTex](algorithms/GAGA/README.md#paper) |
 | **GFGAD**       | [Generate and Filter: A GNN-Based Approach for Graph Anomaly Detection](https://doi.org/10.1109/TPAMI.2026.3724665) | IEEE TPAMI 2026 | [BibTex](algorithms/GFGAD/README.md#paper) |
 
 ### Backend notes (PyTorch Geometric)
@@ -1942,11 +1942,11 @@ Defaults are the released code's values on YelpChi / Amazon / T-Finance / T-Soci
 - **IGSL:** degree / class-frequency sampler per relation + label-predictor edge pruning (CSR gathers) + K-head weighted-cosine node-anchor graphs with two-step anchor message passing and dynamic stopping (no dense `N x N`, no DGL / PyG)
 - **CGNN:** per-neighbour normal / abnormal subspace projections + supervised contrastive loss + two-way denoising attention, aggregated over CSR gathers with `index_add_`; consistency training permutes subspace components within each gray centre's neighbourhood (segment-wise random sort; no DGL / PyG)
 - **H2IDE:** factor-wise embeddings + cosine edge homophily with prototype-weighted factor mixing (hinge loss on labeled edges) + signed per-relation per-factor attention (segment softmax over CSR gathers) + CLUB pairwise MI penalty; two-hop GraphSAGE-style sampling for training and chunked exact layer-wise inference (no DGL / PyG)
-- **CIE-GAD:** Jacobi spectral banks on shared CSR `A_hat` + node-level attention fusion + dual-hypergraph HCRE as `D^{-1/2}(A+D)/√2` (no dense incidence matrix) + deep supervision; full-batch (no DGL / PyG)
 - **COFRAUD:** per-relation tanh frequency attention with degree-normalised residual aggregation (CSR gathers) + inter-relation crossing + relation-semantic fusion; full-batch multi-relation (no DGL / PyG)
 - **PMP:** label-partitioned neighbour sums (fraud / benign / unlabelled) with root-specific weight generators and an adaptive unlabelled mix, one layer per relation + concatenation MLP; one-layer sums precomputed with `scipy.sparse`, so training is mini-batched over nodes (no DGL)
 - **SEC-GFD:** Beta-wavelet band-pass + high-pass Laplacian filters over shared `torch.sparse` Laplacian powers + GCN-based local environmental constraint loss; full-batch (no DGL)
 - **APF:** low- / high-pass learnable Chebyshev filters on a `torch.sparse` CSR Laplacian (basis of the raw features computed once) + DGI pre-training against global and Rayleigh-Quotient-subgraph summaries (vectorised MRQSampler) + gated fusion fine-tuning with a gate regulariser (no DGL)
+- **GAGA:** group aggregation as chunked sparse products (`reach_k @ [X, X·fraud, X·benign, 1, fraud, benign]` over the exact k-hop reach sets, target node moved to the unknown group), cached per split; `nn.TransformerEncoder` on mini-batches of sequences (no DGL)
 - **GFGAD:** generator MLP with straight-through thresholded softmax links to the training anomalies (dense `n_syn x n_ab` block) + GCN neighbour filter (chunked L2 edge pruning) + discriminator / detector GCNs on a CSR + dense-block balanced graph; full-batch (no DGL)
 - **GAS / SemiGNN / GEM / HACUD:** custom PyTorch modules with sparse / dense graph ops
 
@@ -1983,11 +1983,11 @@ Defaults are the released code's values on YelpChi / Amazon / T-Finance / T-Soci
 | **IGSL**       | Opinion Fraud   | Heterogeneous | GCN + graph structure learning |
 | **CGNN**        | Graph Fraud (few labels) | Homogeneous | Subspace-decomposed GNN + consistency training |
 | **H2IDE**       | Opinion / Financial Fraud | Heterogeneous | Disentangled signed GAT + MI independence |
-| **CIE-GAD**     | Graph Anomaly   | Homogeneous   | Jacobi spectral GNN + hypergraph HCRE |
 | **COFRAUD**     | Opinion Fraud   | Heterogeneous | Intra/inter relation attention + fusion |
 | **PMP**         | Opinion / Financial Fraud | Heterogeneous | Label-partitioned message passing |
 | **SEC-GFD**     | Opinion / Financial Fraud | Homogeneous   | Hybrid spectral filters + environment loss |
 | **APF**         | Graph Anomaly (few labels) | Homogeneous  | Dual Chebyshev filters + DGI pre-training + gated fine-tuning |
+| **GAGA**        | Fraud Detection | Multi-relation | Label-grouped multi-hop aggregation + Transformer |
 | **GFGAD**       | Graph Anomaly   | Homogeneous   | Anomaly generation + L2 neighbour filter + GAN with detector |
 
 ---
@@ -2696,49 +2696,6 @@ cd ../..
 
 ---
 
-### CIE-GAD
-
-Default learning rate is Adam `0.01` on every dataset. Other defaults (embedding `32`, `γ = 1`, Jacobi order `K = 12` on T-Finance / `K = 6` elsewhere, weight decay `5e-5`, epochs, early stop) stay dataset-specific (see `algorithms/CIEGAD/README.md`).
-
-```bash
-cd algorithms/CIEGAD
-
-uv run python CIEGAD_main.py --dataset yelpchi --gpu 0 --seed 123 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset yelpchi --gpu 0 --seed 1234 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset yelpchi --gpu 0 --seed 12345 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset yelpchi --gpu 0 --seed 123456 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset yelpchi --gpu 0 --seed 1234567 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset amazon --gpu 0 --seed 123 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset amazon --gpu 0 --seed 1234 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset amazon --gpu 0 --seed 12345 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset amazon --gpu 0 --seed 123456 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset amazon --gpu 0 --seed 1234567 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset elliptic --gpu 0 --seed 123 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset elliptic --gpu 0 --seed 1234 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset elliptic --gpu 0 --seed 12345 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset elliptic --gpu 0 --seed 123456 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset elliptic --gpu 0 --seed 1234567 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset tfinance --gpu 0 --seed 123 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset tfinance --gpu 0 --seed 1234 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset tfinance --gpu 0 --seed 12345 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset tfinance --gpu 0 --seed 123456 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset tfinance --gpu 0 --seed 1234567 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset tsocial --gpu 0 --seed 123 --learning_rate 0.01 --train_ratio 0.4 --epochs 200
-uv run python CIEGAD_main.py --dataset tsocial --gpu 0 --seed 1234 --learning_rate 0.01 --train_ratio 0.4 --epochs 200
-uv run python CIEGAD_main.py --dataset tsocial --gpu 0 --seed 12345 --learning_rate 0.01 --train_ratio 0.4 --epochs 200
-uv run python CIEGAD_main.py --dataset tsocial --gpu 0 --seed 123456 --learning_rate 0.01 --train_ratio 0.4 --epochs 200
-uv run python CIEGAD_main.py --dataset tsocial --gpu 0 --seed 1234567 --learning_rate 0.01 --train_ratio 0.4 --epochs 200
-uv run python CIEGAD_main.py --dataset comp --gpu 0 --seed 123 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset comp --gpu 0 --seed 1234 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset comp --gpu 0 --seed 12345 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset comp --gpu 0 --seed 123456 --train_ratio 0.1 --epochs 500
-uv run python CIEGAD_main.py --dataset comp --gpu 0 --seed 1234567 --train_ratio 0.1 --epochs 500
-
-cd ../..
-```
-
----
-
 ### COFRAUD
 
 Default learning rate is Adam `0.02` on every dataset. Other defaults (2 layers, hidden 32, 8 heads, relation hidden 16, dropout 0.5, weight decay `0`, epochs, early stop) stay dataset-specific; T-Social uses 4 heads / 200 epochs (see `algorithms/COFRAUD/README.md`).
@@ -2795,6 +2752,25 @@ python APF_main.py --dataset elliptic --gpu 0 --seed $SEED --train_ratio $TRAIN_
 python APF_main.py --dataset tfinance --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
 python APF_main.py --dataset tsocial --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
 python APF_main.py --dataset comp --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
+
+cd ../..
+```
+
+---
+
+### GAGA
+
+YelpChi and Amazon use the paper's settings (Table 8 / official `configs/*_paper.json`: 2 hops, 4 heads, lr 1e-3, weight decay 1e-4, 500 epochs, patience 100); the other datasets use `configs/tuned/GAGA/<dataset>.json`. Pass no hyperparameter flags:
+
+```bash
+cd algorithms/GAGA
+
+python GAGA_main.py --dataset yelpchi --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
+python GAGA_main.py --dataset amazon --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
+python GAGA_main.py --dataset elliptic --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
+python GAGA_main.py --dataset tfinance --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
+python GAGA_main.py --dataset tsocial --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
+python GAGA_main.py --dataset comp --gpu 0 --seed $SEED --train_ratio $TRAIN_RATIO
 
 cd ../..
 ```

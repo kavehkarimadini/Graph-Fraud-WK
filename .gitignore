@@ -27,3 +27,4 @@ reference/
 tuning_logs/
 configs/tuned/**/*.partial.json
 
+cache/

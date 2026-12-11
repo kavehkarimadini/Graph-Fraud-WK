@@ -158,7 +158,7 @@ tmux new -s bench                       # detach: Ctrl-b d, reattach: tmux attac
 
 T-Social (5.8M nodes) needs a large-memory GPU; run it on its own pod if needed (`--skip_dataset tsocial` / `DATASETS=...` below).
 
-### 7.2 Hyperparameter tuning (83 pairs, once)
+### 7.2 Hyperparameter tuning (85 pairs, once)
 
 ```bash
 python tune_hparams.py --list                    # TUNE = still to do
@@ -183,7 +183,7 @@ Finished runs (`metrics.json`) and stopped runs (`OOT.txt` / `OOM.txt`) are skip
 
 ```bash
 mkdir -p logs
-MODELS="AMNet APF BSL BWGNN CAREGNN CGNN CIEGAD COFRAUD DGAGNN FRAUDRE GDN GFGAD GGCN GHRN GLHAD H2FDetector H2IDE IGSL PCGNN PMP SEC_GFD SparseGAD SplitGNN TAM"
+MODELS="AMNet APF BSL BWGNN CAREGNN CGNN COFRAUD DGAGNN FRAUDRE GAGA GDN GFGAD GGCN GHRN GLHAD H2FDetector H2IDE IGSL PCGNN PMP SEC_GFD SparseGAD SplitGNN TAM"
 DATASETS="yelpchi amazon tfinance tsocial elliptic comp"
 RATIOS="0.1 0.2 0.3 0.4"
 SEEDS="123 1234 12345 123456 1234567"
