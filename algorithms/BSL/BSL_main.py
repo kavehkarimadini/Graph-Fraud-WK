@@ -127,7 +127,11 @@ def train(args=None):
     else:
         train_np, valid_np, test_np, discarded_np, split_info = protocol_split(
             labels_np, train_ratio=args.train_ratio, seed=args.seed, indices=index)
-        unlabeled_np = discarded_np if discarded_np.size else valid_np
+        # Unlabelled nodes are the unused train nodes plus nodes outside the
+        # labelled range (Amazon users below 3305), never validation or test
+        # nodes. When both are empty (40% training) the BSL loss is zero.
+        outside = np.arange(labeled_from, dtype=np.int64) if labeled_from else np.empty(0, np.int64)
+        unlabeled_np = np.concatenate([discarded_np, outside])
 
     feat = torch.as_tensor(features, dtype=torch.float32, device=device)
     labels = torch.as_tensor(labels_np, dtype=torch.long, device=device)

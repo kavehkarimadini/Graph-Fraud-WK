@@ -13,6 +13,11 @@ Selection protocol:
 Trial 0 is always the current (untuned) default configuration, so the tuned
 config is never worse than the default on validation.
 
+Run limits: every (trial, seed) run is a separate worker process under the same
+OOT / OOM guard as the benchmark runs (``utils.run_guard``: 6 h, 110 GiB by
+default). A stopped run fails its trial with error ``OOT`` or ``OOM``; the sweep
+continues with the next trial.
+
 Usage (repo root):
   python tune_hparams.py --list                                   # policy matrix + status
   python tune_hparams.py --model BWGNN --dataset elliptic --gpu 0
@@ -23,15 +28,18 @@ Usage (repo root):
 from __future__ import print_function
 
 import argparse
-import contextlib
 import gc
 import importlib
+import importlib.util
 import itertools
 import json
 import math
 import os
 import random
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 import traceback
 from datetime import datetime
@@ -174,25 +182,78 @@ def _mean_std(values):
     return m, s
 
 
-def run_one(model, train_fn, defaults, trial_params, seed, args, log_file):
+class TrialStopped(RuntimeError):
+    """A tuning run was stopped by the run guard (OOT / OOM) or its worker failed."""
+
+
+def _worker_main(spec_path):
+    """Worker process: one guarded training run; writes its validation AUPRC to a file."""
+    from utils.run_guard import guarded_call
+    with open(spec_path, 'r', encoding='utf-8') as f:
+        spec = json.load(f)
+    train_fn = importlib.import_module(spec['module']).train
+    ns = argparse.Namespace(**spec['params'])
+
+    def call():
+        # validation_only(): the runner's "test" split is the validation split, so tuning
+        # never reads test labels (see utils.split.validation_only).
+        with validation_only():
+            return train_fn(ns)
+
+    out = guarded_call(call, spec['status_dir'], spec['run_info'], gpu=spec['params'].get('gpu', 0))
+    metrics = out[0] if isinstance(out, tuple) else out
+    auc = metrics.get('valid_auprc') if isinstance(metrics, dict) else None
+    with open(spec['result_path'], 'w', encoding='utf-8') as f:
+        json.dump(dict(valid_auprc=None if auc is None else float(auc)), f)
+
+
+def run_one(model, ds, trial_idx, defaults, trial_params, seed, args, log_file):
+    """Run one (trial, seed) in a guarded worker process; return its validation AUPRC."""
+    from utils.run_guard import OOM_EXIT_CODE, OOT_EXIT_CODE, TIME_LIMIT_HOURS
     params = dict(defaults)
     params.update({k: v for k, v in trial_params.items()})
     params.update(seed=seed, train_ratio=args.train_ratio, gpu=args.gpu, no_save=True,
                   run_tag='tune', hparam_source='tuning')
     if args.max_epochs is not None and params.get('epochs') is not None:
         params['epochs'] = min(int(params['epochs']), args.max_epochs)
-    ns = argparse.Namespace(**params)
-    # validation_only(): the runner's "test" split is the validation split, so tuning never
-    # reads test labels (see utils.split.validation_only).
-    with validation_only():
-        if args.verbose:
-            out = train_fn(ns)
-        else:
-            with contextlib.redirect_stdout(log_file):
-                out = train_fn(ns)
-    metrics = out[0] if isinstance(out, tuple) else out
-    auc = metrics.get('valid_auprc') if isinstance(metrics, dict) else None
-    return None if auc is None else float(auc)
+    work = tempfile.mkdtemp(prefix='tune_{}_{}_'.format(model, ds))
+    try:
+        spec_path = os.path.join(work, 'spec.json')
+        result_path = os.path.join(work, 'result.json')
+        status_dir = os.path.join(work, 'status')
+        with open(spec_path, 'w', encoding='utf-8') as f:
+            json.dump(dict(module=MODELS[model][1], params=params, status_dir=status_dir,
+                           result_path=result_path,
+                           run_info=dict(model=model, dataset=ds, trial=trial_idx, seed=seed,
+                                         train_ratio=args.train_ratio, mode='tuning')), f)
+        out = None if args.verbose else log_file
+        if out is not None:
+            out.flush()
+        # Backstop in case the worker cannot stop itself (its watchdog thread is the main limit).
+        backstop = TIME_LIMIT_HOURS * 3600.0 + 600.0
+        try:
+            proc = subprocess.run([sys.executable, os.path.abspath(__file__), '--_worker', spec_path],
+                                  cwd=ROOT, stdout=out, stderr=subprocess.STDOUT if out else None,
+                                  timeout=backstop)
+            code = proc.returncode
+        except subprocess.TimeoutExpired:
+            code = OOT_EXIT_CODE
+        if code == OOT_EXIT_CODE:
+            raise TrialStopped('OOT: run exceeded {:g} h'.format(TIME_LIMIT_HOURS))
+        if code == OOM_EXIT_CODE:
+            detail = ''
+            status_file = os.path.join(status_dir, 'OOM.txt')
+            if os.path.isfile(status_file):
+                with open(status_file, 'r', encoding='utf-8') as f:
+                    detail = ' ({})'.format(f.read().splitlines()[1])
+            raise TrialStopped('OOM{}'.format(detail))
+        if code != 0 or not os.path.isfile(result_path):
+            raise TrialStopped('worker exited with code {} (traceback in the tuning log)'.format(code))
+        with open(result_path, 'r', encoding='utf-8') as f:
+            auc = json.load(f).get('valid_auprc')
+        return None if auc is None else float(auc)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def _cleanup():
@@ -250,7 +311,8 @@ def tune_pair(model, ds, args, seeds):
         else:
             print('Not resuming {} / {}: the partial run ranked trials by AUROC; starting over'.format(model, ds))
 
-    train_fn = importlib.import_module(MODELS[model][1]).train
+    if importlib.util.find_spec(MODELS[model][1]) is None:
+        raise ImportError('{}: module {} not found'.format(model, MODELS[model][1]))
     log_path = os.path.join(LOG_DIR, model, '{}.log'.format(ds))
     print('=== Tuning {} on {}: {} trials x {} seeds (log: {})'.format(
         model, ds, len(trials), len(seeds), os.path.relpath(log_path, ROOT)))
@@ -269,11 +331,14 @@ def tune_pair(model, ds, args, seeds):
             for j, seed in enumerate(seeds):
                 print('\n##### trial {} seed {} params {}'.format(i, seed, trial), file=log_file, flush=True)
                 try:
-                    aucs.append(run_one(model, train_fn, defaults, trial, seed, args, log_file))
-                except Exception as exc:  # OOM, invalid combination, ...
+                    aucs.append(run_one(model, ds, i, defaults, trial, seed, args, log_file))
+                except TrialStopped as exc:  # OOT / OOM / worker crash
+                    error = str(exc)
+                    print('!!! trial {} seed {}: {}'.format(i, seed, error), file=log_file)
+                    break
+                except Exception as exc:  # pylint: disable=broad-except
                     error = '{}: {}'.format(type(exc).__name__, exc)
                     traceback.print_exc(file=log_file)
-                    _cleanup()
                     break
                 finally:
                     log_file.flush()
@@ -331,6 +396,9 @@ def tune_pair(model, ds, args, seeds):
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == '--_worker':
+        _worker_main(sys.argv[2])
+        return
     args = parse_args()
     if args.list:
         print_policy()

@@ -207,9 +207,10 @@ def train(args=None):
         train_np, valid_np, test_np, discarded_np, split_info = protocol_split(
             labels_np, train_ratio=args.train_ratio, seed=args.seed, indices=index)
         outside = np.arange(labeled_from, dtype=np.int64) if labeled_from else np.empty(0, np.int64)
+        # Gray nodes are never validation or test nodes: when the split leaves
+        # no unused train nodes and no nodes outside the labelled range (40%
+        # training on every dataset but Amazon), consistency training is off.
         gray_np = np.concatenate([discarded_np, outside])
-        if gray_np.size == 0:
-            gray_np = valid_np
 
     rel_names = [name for name, _s, _d in relations]
     src = np.concatenate([np.asarray(s, dtype=np.int64) for _n, s, _d in relations])

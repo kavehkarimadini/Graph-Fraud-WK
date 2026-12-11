@@ -1205,6 +1205,7 @@ Every run is checked against two limits (`utils/run_guard.py`):
 
 - The status file's first line is just `OOT` or `OOM`. After it come the model, dataset, seed, training ratio, elapsed time, GPU, the error message (OOM) and the exact command.
 - A stopped run writes no other result files.
+- **Tuning runs have the same limits.** `tune_hparams.py` runs each (trial, seed) in its own worker process under the guard. A trial with a stopped run fails with error `OOT` or `OOM` in `configs/tuned/<Model>/<dataset>.json` and its partial file, and the sweep moves on to the next trial. Each worker also starts with a clean GPU, so memory left over by one trial cannot push a later trial into OOM.
 - The loops below don't retry stopped runs. To retry one, delete its `OOT.txt` / `OOM.txt`. Starting the same run again also removes the old status file.
 - **GPU size matters for OOM.** The 110 GB criterion is exact only on a GPU with more than 110 GB, such as an H200 (141 GB) or B200 (180 GB). On a smaller GPU, for example an 80 GB A100/H100, the device itself is the limit: a run that needs 85 GB is marked OOM, and `OOM.txt` notes this.
 - A process killed by the operating system for using too much **CPU RAM** cannot write a file. It shows up as `FAILED` in the loop.

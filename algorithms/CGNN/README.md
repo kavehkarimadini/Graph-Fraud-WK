@@ -46,7 +46,7 @@ python CGNN_main.py --dataset amazon --n_black 1 --gpu 0
 
 There are two split modes:
 
-- **Toolbox protocol** (default): the 40/20/40 stratified split shared by the other models. `--train_ratio` shrinks only the train pool. The gray samples for `L_CL` are the discarded part of the train pool plus nodes outside the labeled range (Amazon users below index 3305). When both are empty, the validation nodes are used without their labels, as BSL does.
+- **Toolbox protocol** (default): the 40/20/40 stratified split shared by the other models. `--train_ratio` shrinks only the train pool. The gray samples for `L_CL` are the discarded part of the train pool plus nodes outside the labeled range (Amazon users below index 3305). When both are empty (40% training on every dataset except Amazon), consistency training is off: validation and test nodes are never used as gray samples, so the checkpoint is selected on nodes the model never trained on. `metrics.json` records `gray_size`.
 - **Paper few-label split** (`--n_black 1` or `5`): a stratified 10/30/60 train/valid/test split. From the 10% train pool, `n_black` frauds and `round(eta * n_black)` normals are labeled, where `eta` is the dataset's normal-to-fraud ratio. The rest of the pool is gray. Runs are tagged `black<n>` unless `--run_tag` is set, and the `split` block of `metrics.json` records the labeled counts, `eta` and the gray-set size.
 
 Ablations as in the paper: `--lam 0` removes `L_CSD` (CGNN w/o CSD), and `--beta 0` removes consistency training (CGNN w/o CL).
