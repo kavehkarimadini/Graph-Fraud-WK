@@ -52,11 +52,13 @@ from utils import notebook_runner as nr  # noqa: E402
 from utils.hparam_spaces import search_space  # noqa: E402
 from utils.split import validation_only  # noqa: E402
 from utils.hparams import (  # noqa: E402
-    DATASETS, PAPER_EVALUATED, REPO_ROOT, canonical_dataset, needs_tuning, policy_table,
-    tuned_path,
+    BENCHMARK_SEEDS, DATASETS, MODE_ENV, PAPER_EVALUATED, PRUNED_ERROR, REPO_ROOT,
+    TUNING_N_TRIALS, TUNING_TRAIN_RATIO, canonical_dataset, needs_tuning, policy_table,
+    static_meta, tuned_path, validate_trial, validate_tuned_record,
 )
 
-BENCHMARK_SEEDS = [123, 1234, 12345, 123456, 1234567]
+# Tuning builds its starting point from the runner defaults: ignore any stored tuned record.
+os.environ[MODE_ENV] = 'tuning'
 LOG_DIR = os.path.join(REPO_ROOT, 'tuning_logs')
 SELECTION_METRIC = 'auprc'   # validation metric that ranks trials (the mains early-stop on it too)
 
@@ -123,11 +125,13 @@ def parse_args():
 def print_policy():
     print('{:<12} {}'.format('model', '  '.join('{:<9}'.format(d) for d in DATASETS)))
     by_model = {}
-    for model, ds, kind, done in policy_table():
-        by_model.setdefault(model, []).append('paper' if kind == 'paper' else ('tuned' if done else 'TUNE'))
+    for model, ds, kind, status in policy_table():
+        by_model.setdefault(model, []).append(
+            'paper' if kind == 'paper' else {'valid': 'tuned', 'invalid': 'INVALID'}.get(status, 'TUNE'))
     for model in sorted(by_model):
         print('{:<12} {}'.format(model, '  '.join('{:<9}'.format(c) for c in by_model[model])))
-    print('\npaper = paper hyperparameters, tuned = configs/tuned/... present, TUNE = still to tune.')
+    print('\npaper = paper hyperparameters, tuned = valid configs/tuned/... record, '
+          'INVALID = record rejected (stale/incompatible; re-tune), TUNE = still to tune.')
 
 
 def dataset_available(ds, data_dir):
@@ -266,17 +270,28 @@ def _cleanup():
         pass
 
 
+def dataset_fingerprint(ds, data_dir):
+    """Name and total byte size of the dataset files (cheap identity check)."""
+    path = os.path.join(data_dir, DATASET_FILES[ds])
+    if os.path.isfile(path):
+        size = os.path.getsize(path)
+    else:
+        size = sum(os.path.getsize(os.path.join(r, f)) for r, _d, fs in os.walk(path) for f in fs)
+    return dict(name=DATASET_FILES[ds], bytes=int(size))
+
+
+_NON_PORTABLE = ('gpu', 'seed', 'no_save', 'run_tag', 'train_ratio')
+
+
+def portable_defaults(defaults):
+    """Effective defaults minus machine-specific entries (paths, device, per-run seed)."""
+    return {k: v for k, v in defaults.items()
+            if k not in _NON_PORTABLE and not k.endswith(('_prefix', '_dir', '_path'))}
+
+
 def tune_pair(model, ds, args, seeds):
     out_path = tuned_path(model, ds)
     partial_path = out_path.replace('.json', '.partial.json')
-    if os.path.isfile(out_path) and not args.force:
-        with open(out_path, 'r', encoding='utf-8') as f:
-            old_metric = json.load(f).get('selection_metric', 'auroc')
-        if old_metric == SELECTION_METRIC:
-            print('[skip] {} / {}: already tuned ({})'.format(model, ds, os.path.relpath(out_path, ROOT)))
-            return
-        print('[re-tune] {} / {}: {} was selected by validation {}, not {}'.format(
-            model, ds, os.path.relpath(out_path, ROOT), old_metric.upper(), SELECTION_METRIC.upper()))
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     os.makedirs(os.path.join(LOG_DIR, model), exist_ok=True)
 
@@ -292,24 +307,52 @@ def tune_pair(model, ds, args, seeds):
     rng = random.Random('{}-{}-{}'.format(model, ds, args.sampler_seed))
     trials = sample_trials(space, args.n_trials, rng, anchor_trial(space, defaults))
 
+    # Everything a stored result depends on. A saved record or partial run is reused only if
+    # every field matches this run exactly (same code version, search, seeds, data and split).
+    meta = static_meta(model, ds)
+    meta.update(
+        seeds=list(seeds), train_ratio=args.train_ratio, n_trials=len(trials),
+        max_epochs=args.max_epochs, prune_margin=args.prune_margin,
+        sampler_seed=args.sampler_seed, candidates=trials, defaults=portable_defaults(defaults),
+        dataset_file=dataset_fingerprint(ds, args.data_dir or os.path.join(ROOT, 'dataset')),
+    )
+
+    if os.path.isfile(out_path) and not args.force:
+        try:
+            with open(out_path, 'r', encoding='utf-8') as f:
+                old = json.load(f)
+            problems = validate_tuned_record(old, model, ds, expected=meta)
+        except (OSError, ValueError) as exc:
+            problems = ['unreadable: {}'.format(exc)]
+        if not problems:
+            print('[skip] {} / {}: valid record for this exact search ({})'.format(
+                model, ds, os.path.relpath(out_path, ROOT)))
+            return
+        print('[re-tune] {} / {}: existing record rejected: {}'.format(
+            model, ds, '; '.join(problems[:4])))
+
     done = []
     if args.resume and os.path.isfile(partial_path):
-        with open(partial_path, 'r', encoding='utf-8') as f:
-            partial = json.load(f)
-        if partial.get('selection_metric', 'auroc') == SELECTION_METRIC:
-            # Keep saved trials only while they match this run's candidate list and seeds
-            # (same index, parameters and seed list); anything after the first mismatch
-            # (changed search space, seeds or sampler) is run again.
+        try:
+            with open(partial_path, 'r', encoding='utf-8') as f:
+                partial = json.load(f)
+        except (OSError, ValueError):
+            partial = {}
+        if json.dumps(partial.get('meta'), sort_keys=True, default=str) != \
+                json.dumps(meta, sort_keys=True, default=str):
+            print('Not resuming {} / {}: the partial run used different settings, code '
+                  'version or data; starting over'.format(model, ds))
+        else:
+            # Reuse a saved trial only if it is complete and consistent: right index and
+            # parameters, all seeds, five finite validation AUPRCs, mean/std recomputed.
+            # The first failed, incomplete or inconsistent trial and everything after it reruns.
             for i, rec in enumerate(partial.get('trials', [])):
-                if (i >= len(trials) or rec.get('trial') != i
-                        or json.dumps(rec.get('params'), sort_keys=True) != json.dumps(trials[i], sort_keys=True)
-                        or (rec.get('error') is None and rec.get('seeds') != list(seeds))):
+                if (i >= len(trials) or validate_trial(rec, i, trials[i], seeds)
+                        or rec.get('error') not in (None, PRUNED_ERROR)):
                     break
                 done.append(rec)
-            print('Resuming {} / {} from trial {} ({} saved trial(s) matched)'.format(
+            print('Resuming {} / {} from trial {} ({} saved trial(s) accepted)'.format(
                 model, ds, len(done), len(done)))
-        else:
-            print('Not resuming {} / {}: the partial run ranked trials by AUROC; starting over'.format(model, ds))
 
     if importlib.util.find_spec(MODELS[model][1]) is None:
         raise ImportError('{}: module {} not found'.format(model, MODELS[model][1]))
@@ -345,15 +388,13 @@ def tune_pair(model, ds, args, seeds):
                     _cleanup()
                 if (j == 0 and args.prune_margin is not None and best is not None
                         and aucs[0] is not None and aucs[0] < best['mean'] - args.prune_margin):
-                    error = 'pruned after first seed'
+                    error = PRUNED_ERROR
                     break
-            mean, std = _mean_std(aucs)
             if error is None and (len(aucs) != len(seeds)
                                   or any(a is None or not math.isfinite(a) for a in aucs)):
                 # A trial ranks only with a finite validation AUPRC for every scheduled seed.
                 error = 'missing or non-finite validation AUPRC for some seed'
-            if error is not None:
-                mean = std = None
+            mean, std = _mean_std(aucs) if error is None else (None, None)
             rec = dict(trial=i, params=trial, seeds=seeds[:len(aucs)], valid_auprc=aucs,
                        mean=mean, std=std, time_sec=round(time.perf_counter() - t0, 1), error=error)
             done.append(rec)
@@ -364,26 +405,29 @@ def tune_pair(model, ds, args, seeds):
                 best['mean'] if best else float('nan'), best['trial'] if best else -1,
                 rec['time_sec'], '' if error is None else ' [{}]'.format(error)))
             with open(partial_path, 'w', encoding='utf-8') as f:
-                json.dump(dict(model=model, dataset=ds, selection_metric=SELECTION_METRIC, trials=done), f, indent=2)
+                json.dump(dict(model=model, dataset=ds, meta=meta, trials=done), f, indent=2)
 
     if best is None:
         print('!!! {} / {}: every trial failed; nothing saved (see {})'.format(model, ds, log_path))
         return
-    record = dict(
-        model=model, dataset=ds,
+    record = dict(meta)
+    record.update(
         policy='Not evaluated in the original paper (paper/papers-to-read); hyperparameters '
                'selected by validation-only random search.',
-        selection='mean validation AUPRC over seeds; test split not used',
-        selection_metric=SELECTION_METRIC,
+        selection='mean validation AUPRC over seeds, then lower std; test split not used',
         params=best['params'],
         mean_valid_auprc=best['mean'], std_valid_auprc=best['std'],
         best_trial=best['trial'],
         default_trial_mean_valid_auprc=done[0]['mean'] if done else None,
-        seeds=seeds, train_ratio=args.train_ratio, n_trials=len(trials),
-        sampler_seed=args.sampler_seed, max_epochs=args.max_epochs, prune_margin=args.prune_margin,
-        search_space=space, created=datetime.now().isoformat(timespec='seconds'),
+        created=datetime.now().isoformat(timespec='seconds'),
         trials=done,
     )
+    problems = validate_tuned_record(record, model, ds, expected=meta)
+    if problems:
+        print('!!! {} / {}: result is not a valid tuned record ({}); not saved as final. '
+              'Partial run kept at {}'.format(model, ds, '; '.join(problems[:4]),
+                                              os.path.relpath(partial_path, ROOT)))
+        return
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(record, f, indent=2)
     if os.path.isfile(partial_path):
@@ -404,6 +448,11 @@ def main():
         print_policy()
         return
     seeds = [int(s) for s in args.seeds.split(',') if s.strip()]
+    if (seeds != BENCHMARK_SEEDS or args.n_trials != TUNING_N_TRIALS
+            or args.train_ratio != TUNING_TRAIN_RATIO or args.max_epochs is not None):
+        print('WARNING: non-canonical tuning settings (seeds {}, {} trials, train_ratio {}, '
+              'max_epochs {}). Records from this run are diagnostic: final runs reject them.'.format(
+                  seeds, args.n_trials, args.train_ratio, args.max_epochs))
     data_dir = args.data_dir or os.path.join(ROOT, 'dataset')
 
     if args.model:

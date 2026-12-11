@@ -21,6 +21,8 @@ from algorithms.GraphConsis.utils import load_data
 from utils.hparams import apply_tuned_hparams, canonical_dataset
 from utils.evaluation import compute_classification_metrics, run_dir_from_args, save_run_outputs
 from utils.run_guard import run_guarded
+from utils.selection import NoValidCheckpoint, require_checkpoint, verify_replay
+from utils.split import assert_test_allowed, in_validation_only
 from utils.torch_helpers import get_device, set_seed
 from utils.training import add_protocol_split_args, add_save_args
 
@@ -126,6 +128,8 @@ def train(args=None):
     ).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
     early_stop = int(getattr(args, 'early_stop', 0) or 0)
+    if int(args.epochs) < 1:
+        raise NoValidCheckpoint('epochs must be at least 1 (got {})'.format(args.epochs))
 
     best_state = None
     best_auc = -1.0
@@ -167,9 +171,18 @@ def train(args=None):
 
     train_time = time.perf_counter() - t_start
     print('train time=', '{:.5f}'.format(train_time))
-    if best_state is not None:
-        model.load_state_dict(best_state)
+    epochs_executed = epoch + 1
+    require_checkpoint(best_state, best_auc, epochs_executed)
+    model.load_state_dict(best_state)
     model.eval()
+    replay_auc = predict_split(model, x, graph, y, valid_idx, args.sigmoid)[0].get('auprc')
+    verify_replay(replay_auc, best_auc)
+    if in_validation_only():
+        # Tuning run: report the selected checkpoint's validation AUPRC and stop. No train or
+        # test scoring happens here, and nothing is saved.
+        return {'valid_auprc': float(best_auc), 'best_epoch': best_epoch,
+                'epochs_executed': epochs_executed}, None
+    assert_test_allowed()
     train_metrics, _, _ = predict_split(model, x, graph, y, train_idx, args.sigmoid)
     valid_metrics, _, _ = predict_split(model, x, graph, y, valid_idx, args.sigmoid)
     test_metrics, y_true, y_pred = predict_split(model, x, graph, y, test_idx, args.sigmoid)

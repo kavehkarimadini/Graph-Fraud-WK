@@ -29,7 +29,8 @@ from utils.data_loader import load_dga_arrays
 from utils.hparams import apply_tuned_hparams
 from utils.evaluation import compute_classification_metrics, run_dir_from_args, save_run_outputs
 from utils.run_guard import run_guarded
-from utils.split import protocol_split
+from utils.selection import NoValidCheckpoint, require_checkpoint, verify_replay
+from utils.split import assert_test_allowed, in_validation_only, protocol_split
 from utils.torch_helpers import get_device, set_seed
 from utils.training import add_protocol_split_args, add_save_args
 
@@ -156,7 +157,8 @@ def train(args=None):
     n = int(features.shape[0])
     index = np.arange(labeled_from, n, dtype=np.int64) if labeled_from is not None else None
     train_np, valid_np, test_np, discarded_np, split_info = protocol_split(
-        labels_np, train_ratio=args.train_ratio, seed=args.seed, indices=index)
+        labels_np, train_ratio=args.train_ratio, seed=args.seed, indices=index,
+        substitute_test=False)
 
     feat = torch.as_tensor(features, dtype=torch.float32, device=device)
     labels = torch.as_tensor(labels_np, dtype=torch.long, device=device)
@@ -182,6 +184,8 @@ def train(args=None):
               args.gamma1, args.gamma2))
 
     early_stop = int(getattr(args, 'early_stop', 0) or 0)
+    if int(args.epochs) < 1:
+        raise NoValidCheckpoint('epochs must be at least 1 (got {})'.format(args.epochs))
     best_state = None
     best_auc = -1.0
     best_epoch = 0
@@ -222,9 +226,20 @@ def train(args=None):
     train_time = time.perf_counter() - t_start
     print('train time=', '{:.5f}'.format(train_time))
 
-    if best_state is not None:
-        model.load_state_dict(best_state)
+    epochs_executed = epoch + 1
+    require_checkpoint(best_state, best_auc, epochs_executed)
+    model.load_state_dict(best_state)
     model.eval()
+    with torch.no_grad():
+        replay_logits, _, _ = model(rels, feat)
+    replay_auc = _split_auprc(replay_logits, labels, valid_idx)
+    verify_replay(replay_auc, best_auc)
+    if in_validation_only():
+        # Tuning run: report the selected checkpoint's validation AUPRC and stop. No train or
+        # test scoring happens here, and nothing is saved.
+        return {'valid_auprc': float(best_auc), 'best_epoch': best_epoch,
+                'epochs_executed': epochs_executed}, None
+    assert_test_allowed()
     with torch.no_grad():
         logits, _, _ = model(rels, feat)
         prob = torch.softmax(logits, dim=-1)

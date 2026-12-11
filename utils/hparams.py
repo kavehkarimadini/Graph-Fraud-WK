@@ -177,8 +177,174 @@ def tuned_path(model, dataset):
     return os.path.join(TUNED_DIR, model, '{}.json'.format(canonical_dataset(dataset)))
 
 
+# ---------------------------------------------------------------------------------------
+# Tuning-record contract
+# ---------------------------------------------------------------------------------------
+BENCHMARK_SEEDS = [123, 1234, 12345, 123456, 1234567]
+TUNING_SCHEMA = 2            # bump when the record layout or its meaning changes
+TUNING_N_TRIALS = 20         # candidates per pair, including the default (trial 0)
+TUNING_TRAIN_RATIO = 0.4     # tuned at the largest ratio, reused at 0.1 / 0.2 / 0.3 / 0.4
+SELECTION_METRIC = 'auprc'
+PRUNED_ERROR = 'pruned after first seed'
+_TOL = 1e-9
+
+# Per-model implementation version. Bump an entry whenever a change alters what a given
+# hyperparameter setting trains (model code, loss, sampling, preprocessing, split protocol);
+# every tuned record made under the older version is then rejected. Absent models are 1.
+IMPL_VERSION = {}
+
+# Selection modes (environment variable HPARAM_MODE):
+#   final       (default) a valid tuned record is mandatory for every non-paper pair
+#   diagnostic  a missing/invalid record falls back to untuned defaults (warned, labelled)
+#   tuning      tuned records are ignored; used by tune_hparams.py to build the defaults
+MODE_ENV = 'HPARAM_MODE'
+DIAGNOSTIC_RUN_TAGS = ('tune', 'diagnostic')
+
+
+class TunedConfigError(RuntimeError):
+    """No usable tuned configuration for a final run (missing, stale or incompatible record)."""
+
+
+def impl_version(model):
+    return int(IMPL_VERSION.get(model, 1))
+
+
+def hparam_mode():
+    mode = os.environ.get(MODE_ENV, 'final').strip().lower() or 'final'
+    if mode not in ('final', 'diagnostic', 'tuning'):
+        raise ValueError('{}={!r}: expected final, diagnostic or tuning'.format(MODE_ENV, mode))
+    return mode
+
+
+def _norm(value):
+    """JSON round-trip, so tuples/lists and int/float spellings compare like stored JSON."""
+    return json.loads(json.dumps(value, sort_keys=True, default=str))
+
+
+def _finite(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float('inf')
+
+
+def mean_std(values):
+    """Mean and population standard deviation (the tuner's tie-breaker statistic)."""
+    m = sum(values) / len(values)
+    return m, (sum((v - m) ** 2 for v in values) / len(values)) ** 0.5
+
+
+def static_meta(model, dataset):
+    """Record fields that the current code can reproduce without running a search."""
+    from utils.hparam_spaces import search_space
+    from utils.split import TEST_RATIO, VALID_RATIO
+    ds = canonical_dataset(dataset)
+    return dict(
+        schema_version=TUNING_SCHEMA,
+        model=model, dataset=ds,
+        selection_metric=SELECTION_METRIC,
+        seeds=list(BENCHMARK_SEEDS),
+        train_ratio=TUNING_TRAIN_RATIO,
+        n_trials=TUNING_N_TRIALS,
+        max_epochs=None,
+        impl_version=impl_version(model),
+        search_space=search_space(model, ds),
+        split_protocol=dict(protocol='fixed_valid_test', valid_ratio=VALID_RATIO,
+                            test_ratio=TEST_RATIO, nested_train_subsets=True),
+    )
+
+
+def validate_trial(rec, index, candidate, seeds):
+    """Problems with one stored trial; ``[]`` when it is a complete, consistent trial or a
+    recorded failure. A usable score needs a finite validation AUPRC for every seed."""
+    out = []
+    if not isinstance(rec, dict):
+        return ['trial {} is not an object'.format(index)]
+    if rec.get('trial') != index:
+        out.append('trial index {!r} != {}'.format(rec.get('trial'), index))
+    if _norm(rec.get('params')) != _norm(candidate):
+        out.append('trial {} parameters differ from the candidate list'.format(index))
+    if rec.get('error') is not None:
+        if rec.get('mean') is not None or rec.get('std') is not None:
+            out.append('trial {} has an error but also a score'.format(index))
+        return out
+    scores = rec.get('valid_auprc')
+    if rec.get('seeds') != list(seeds):
+        out.append('trial {} ran seeds {!r}, expected {}'.format(index, rec.get('seeds'), list(seeds)))
+    if (not isinstance(scores, list) or len(scores) != len(seeds)
+            or not all(_finite(v) and 0.0 <= v <= 1.0 for v in scores)):
+        out.append('trial {} lacks {} finite validation AUPRC scores'.format(index, len(seeds)))
+        return out
+    m, sd = mean_std(scores)
+    if not (_finite(rec.get('mean')) and _finite(rec.get('std'))
+            and abs(rec['mean'] - m) <= _TOL and abs(rec['std'] - sd) <= _TOL):
+        out.append('trial {} stored mean/std do not match its scores'.format(index))
+    return out
+
+
+def best_trial_index(trials):
+    """Index of the best complete trial: higher mean, then lower std, earliest wins ties.
+    Statistics are recomputed from the per-seed scores, never read from the stored fields."""
+    best, best_key = None, None
+    for i, rec in enumerate(trials):
+        if rec.get('error') is not None or not rec.get('valid_auprc'):
+            continue
+        m, sd = mean_std(rec['valid_auprc'])
+        if best_key is None or (m, -sd) > best_key:
+            best, best_key = i, (m, -sd)
+    return best
+
+
+def validate_tuned_record(record, model, dataset, expected=None):
+    """Return the reasons ``record`` cannot be used (empty list = compatible).
+
+    ``expected`` adds fields to compare, e.g. the running tuner's sampler seed, candidate
+    list, effective defaults and dataset fingerprint. Without it the record is checked
+    against everything the current code can reproduce (see ``static_meta``)."""
+    if not isinstance(record, dict):
+        return ['record is not a JSON object']
+    ds = canonical_dataset(dataset)
+    problems = []
+    want = static_meta(model, ds)
+    want.update(expected or {})
+    for key, value in want.items():
+        if key not in record:
+            problems.append('missing field {!r}'.format(key))
+        elif _norm(record[key]) != _norm(value):
+            problems.append('{} is {!r}, expected {!r}'.format(key, record[key], value))
+    trials = record.get('trials')
+    cands = record.get('candidates')
+    if (not isinstance(trials, list) or not isinstance(cands, list)
+            or len(trials) != TUNING_N_TRIALS or len(cands) != TUNING_N_TRIALS):
+        problems.append('expected {} trials and {} candidates'.format(TUNING_N_TRIALS, TUNING_N_TRIALS))
+        return problems
+    seeds = list(BENCHMARK_SEEDS)
+    for i, rec in enumerate(trials):
+        problems.extend(validate_trial(rec, i, cands[i], seeds))
+    if problems:
+        return problems
+    best = best_trial_index(trials)
+    if best is None:
+        return ['no trial has five finite validation AUPRC scores']
+    m, sd = mean_std(trials[best]['valid_auprc'])
+    stored = record.get('best_trial')
+    if stored != best:
+        # an exact (mean, std) tie is legitimate; the earliest trial is the canonical winner
+        ok = (isinstance(stored, int) and 0 <= stored < len(trials)
+              and trials[stored].get('error') is None and trials[stored].get('valid_auprc')
+              and mean_std(trials[stored]['valid_auprc']) == (m, sd))
+        if not ok:
+            problems.append('best_trial {!r} is not the best complete trial ({})'.format(stored, best))
+            return problems
+    sel = trials[stored]
+    if _norm(record.get('params')) != _norm(sel.get('params')):
+        problems.append('selected params differ from the best trial')
+    if not (_finite(record.get('mean_valid_auprc')) and _finite(record.get('std_valid_auprc'))
+            and abs(record['mean_valid_auprc'] - m) <= _TOL
+            and abs(record['std_valid_auprc'] - sd) <= _TOL):
+        problems.append('stored mean/std of the selected trial do not match its scores')
+    return problems
+
+
 def load_tuned(model, dataset):
-    """Return the stored tuning record for (model, dataset), or ``None``."""
+    """Return the raw stored tuning record for (model, dataset), or ``None`` if absent."""
     path = tuned_path(model, dataset)
     if not os.path.isfile(path):
         return None
@@ -186,27 +352,51 @@ def load_tuned(model, dataset):
         return json.load(f)
 
 
-def tuned_params(model, dataset):
+def tuning_status(model, dataset):
+    """'missing', 'valid' or 'invalid' for the stored record of a pair (used by --list)."""
+    try:
+        record = load_tuned(model, dataset)
+        if record is None:
+            return 'missing'
+        return 'valid' if not validate_tuned_record(record, model, dataset) else 'invalid'
+    except (OSError, ValueError):
+        return 'invalid'
+
+
+def tuned_params(model, dataset, allow_untuned=False):
     """Hyperparameters to apply for (model, dataset) plus provenance keys.
 
-    Paper datasets and untuned pairs return only the provenance keys, so callers
-    keep their defaults. ``None`` values in a tuning record mean "use the model's
-    own default" and are skipped.
+    Paper datasets return only the provenance keys, so callers keep their defaults.
+    For every other pair a *validated* tuned record is required: a missing, stale or
+    incompatible record raises ``TunedConfigError`` (final runs). Defaults are used only in
+    ``HPARAM_MODE=diagnostic`` / ``allow_untuned=True`` (labelled ``untuned_default``) and
+    ``HPARAM_MODE=tuning`` (the tuner's own starting point). ``None`` values in a record
+    mean "use the model's own default" and are skipped.
     """
     ds = canonical_dataset(dataset)
     if uses_paper_hparams(model, ds):
         return {'hparam_source': 'paper'}
-    record = load_tuned(model, ds)
-    if record is None:
-        warnings.warn(
-            '{} on {} is not evaluated in its paper and has no tuned config yet ({}); '
-            'falling back to the untuned defaults. Run: python tune_hparams.py --model {} '
-            '--dataset {}'.format(model, ds, os.path.relpath(tuned_path(model, ds), REPO_ROOT),
-                                  model, ds), stacklevel=2)
+    mode = hparam_mode()
+    if mode == 'tuning':
+        return {'hparam_source': 'tuning_defaults'}
+    allow_untuned = allow_untuned or mode == 'diagnostic'
+    rel = os.path.relpath(tuned_path(model, ds), REPO_ROOT)
+    record = None
+    try:
+        record = load_tuned(model, ds)
+        problems = ['no record at ' + rel] if record is None else validate_tuned_record(record, model, ds)
+    except (OSError, ValueError) as exc:
+        problems = ['unreadable record {}: {}'.format(rel, exc)]
+    if problems:
+        message = ('{} on {}: no usable tuned configuration ({}). Run: python tune_hparams.py '
+                   '--model {} --dataset {}'.format(model, ds, '; '.join(problems[:4]), model, ds))
+        if not allow_untuned:
+            raise TunedConfigError(message)
+        warnings.warn(message + ' -- using untuned defaults (diagnostic run).', stacklevel=2)
         return {'hparam_source': 'untuned_default'}
     params = {k: v for k, v in record['params'].items() if v is not None}
     params['hparam_source'] = 'tuned'
-    params['hparam_file'] = os.path.relpath(tuned_path(model, ds), REPO_ROOT).replace(os.sep, '/')
+    params['hparam_file'] = rel.replace(os.sep, '/')
     return params
 
 
@@ -222,19 +412,36 @@ def explicit_cli_dests(parser, argv=None):
 
 
 def apply_tuned_hparams(args, model, parser=None, dataset=None, argv=None):
-    """Overlay tuned values onto parsed CLI ``args`` (explicit flags win).
+    """Overlay tuned values onto parsed CLI ``args``.
 
     Call right after ``parser.parse_args()`` and before the model's
     ``apply_dataset_defaults`` so tuned values are not overwritten.
+
+    An explicit flag that changes a tuned value invalidates the selected configuration:
+    final runs reject it; diagnostic runs (``--run_tag diagnostic|tune`` or
+    ``HPARAM_MODE=diagnostic``) apply it and are labelled ``tuned_overridden``.
     """
     explicit = explicit_cli_dests(parser, argv) if parser is not None else set()
     if dataset is None:
         dataset = getattr(args, 'dataset', None) or getattr(args, 'file_name', None)
-    params = tuned_params(model, dataset)
+    diagnostic = (getattr(args, 'run_tag', None) in DIAGNOSTIC_RUN_TAGS) or hparam_mode() != 'final'
+    params = tuned_params(model, dataset, allow_untuned=diagnostic)
+    overridden = {}
     for key, value in params.items():
         if key in explicit:
+            if params['hparam_source'] == 'tuned' and getattr(args, key, None) != value:
+                overridden[key] = getattr(args, key, None)
             continue
         setattr(args, key, value)
+    if overridden:
+        message = '{} on {}: explicit flag(s) {} differ from the tuned configuration {}'.format(
+            model, canonical_dataset(dataset), overridden, {k: params[k] for k in overridden})
+        if not diagnostic:
+            raise TunedConfigError(message + '. Remove the flag(s) or run as a diagnostic.')
+        warnings.warn(message + ' -- run labelled tuned_overridden.', stacklevel=2)
+        params['hparam_source'] = 'tuned_overridden'
+        args.hparam_source = 'tuned_overridden'
+        args.hparam_overrides = overridden
     ds = canonical_dataset(dataset)
     print('Hyperparameters for {} on {}: {}{}'.format(
         model, ds, params['hparam_source'],
@@ -243,11 +450,11 @@ def apply_tuned_hparams(args, model, parser=None, dataset=None, argv=None):
 
 
 def policy_table():
-    """Rows of (model, dataset, 'paper' | 'tune', tuned-file-exists)."""
+    """Rows of (model, dataset, 'paper' | 'tune', tuning status 'valid'|'invalid'|'missing')."""
     rows = []
     for model in sorted(PAPER_EVALUATED):
         for ds in DATASETS:
             paper = uses_paper_hparams(model, ds)
             rows.append((model, ds, 'paper' if paper else 'tune',
-                         (not paper) and os.path.isfile(tuned_path(model, ds))))
+                         None if paper else tuning_status(model, ds)))
     return rows

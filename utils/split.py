@@ -82,11 +82,28 @@ def split_report(labels, train_idx, test_idx, valid_idx=None, discarded_idx=None
 _VALIDATION_ONLY = [False]
 
 
+def in_validation_only():
+    """True inside ``validation_only()`` (a tuning run: the test split must not be scored)."""
+    return bool(_VALIDATION_ONLY[-1])
+
+
+def assert_test_allowed():
+    """Raise if test scoring is attempted inside ``validation_only()``.
+
+    Runners that handle validation-only mode natively call this immediately before
+    touching test labels, so a tuning run that reaches test scoring fails loudly."""
+    if in_validation_only():
+        raise RuntimeError('test evaluation requested inside validation_only(): tuning runs '
+                           'must not read the test split')
+
+
 @contextlib.contextmanager
 def validation_only():
-    """Inside this context ``protocol_split`` returns the validation nodes in place of the
-    test nodes, so a runner's "test" evaluation reads validation labels only. Used by
-    ``tune_hparams.py``: tuning never scores the test split."""
+    """Mark a tuning run. Runners that support it (GraphConsis, GLHAD, IGSL, COFRAUD, GGCN:
+    ``protocol_split(..., substitute_test=False)``) keep the canonical test indices, return
+    the validation AUPRC and never score the test split. For every other runner
+    ``protocol_split`` still substitutes the validation nodes for the test nodes, so their
+    "test" evaluation reads validation labels only. Used by ``tune_hparams.py``."""
     _VALIDATION_ONLY.append(True)
     try:
         yield
@@ -118,7 +135,7 @@ TRAIN_POOL_RATIO = 1.0 - VALID_RATIO - TEST_RATIO  # 0.4
 
 
 def protocol_split(labels, train_ratio=0.4, valid_ratio=VALID_RATIO, test_ratio=TEST_RATIO,
-                   seed=48, indices=None):
+                   seed=48, indices=None, substitute_test=True):
     """Stratified  train-pool / valid / test  split with a tunable train slice.
 
     ``valid_ratio`` and ``test_ratio`` are fractions of the index set (default
@@ -161,8 +178,8 @@ def protocol_split(labels, train_ratio=0.4, valid_ratio=VALID_RATIO, test_ratio=
         train_idx, discarded_idx = _nested_train_subset(
             strat, train_pool, used_ratio / max_train, seed)
 
-    validation_only_mode = _VALIDATION_ONLY[-1]
-    if validation_only_mode:
+    validation_only_mode = in_validation_only()
+    if validation_only_mode and substitute_test:
         test_idx = valid_idx.copy()
 
     info = split_report(strat, train_idx, test_idx, valid_idx=valid_idx, discarded_idx=discarded_idx)
@@ -175,6 +192,7 @@ def protocol_split(labels, train_ratio=0.4, valid_ratio=VALID_RATIO, test_ratio=
         'stratified': not _STRAT_FALLBACK[0],
         'nested_train_subsets': True,
         'validation_only': bool(validation_only_mode),
+        'test_substituted_by_valid': bool(validation_only_mode and substitute_test),
         'protocol': 'fixed_valid_test',
     })
     print('Split protocol: train={}/{} ({:.1%}) valid={}/{} ({:.1%}) test={}/{} ({:.1%}) discarded={}'.format(

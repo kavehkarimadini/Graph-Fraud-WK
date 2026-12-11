@@ -84,7 +84,8 @@ def load_data(prefix='../../dataset/', file_name='YelpChi.mat', relations=None,
     if 'amazon' in os.path.basename(str(file_name)).lower():
         index = np.arange(AMAZON_LABELED_FROM, labels_np.shape[0], dtype=np.int64)
     train_idx, valid_idx, test_idx, discarded_idx, split_info = protocol_split(
-        labels_np, train_ratio=train_ratio, seed=seed, indices=index)
+        labels_np, train_ratio=train_ratio, seed=seed, indices=index,
+        substitute_test=False)
     train_idx_t = torch.tensor(np.asarray(train_idx), dtype=torch.long)
     valid_idx_t = torch.tensor(np.asarray(valid_idx), dtype=torch.long)
     test_idx_t = torch.tensor(np.asarray(test_idx), dtype=torch.long)

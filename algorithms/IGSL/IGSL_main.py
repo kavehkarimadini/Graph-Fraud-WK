@@ -30,7 +30,8 @@ from utils.data_loader import load_dga_arrays
 from utils.hparams import apply_tuned_hparams
 from utils.evaluation import compute_classification_metrics, run_dir_from_args, save_run_outputs
 from utils.run_guard import run_guarded
-from utils.split import protocol_split
+from utils.selection import NoValidCheckpoint, require_checkpoint, verify_replay
+from utils.split import assert_test_allowed, in_validation_only, protocol_split
 from utils.torch_helpers import get_device, set_seed
 from utils.training import add_protocol_split_args, add_save_args
 
@@ -174,7 +175,8 @@ def train(args=None):
     n = int(features.shape[0])
     index = np.arange(labeled_from, n, dtype=np.int64) if labeled_from is not None else None
     train_np, valid_np, test_np, discarded_np, split_info = protocol_split(
-        labels_np, train_ratio=args.train_ratio, seed=args.seed, indices=index)
+        labels_np, train_ratio=args.train_ratio, seed=args.seed, indices=index,
+        substitute_test=False)
 
     x = torch.as_tensor(features, dtype=torch.float32, device=device)
     labels = torch.as_tensor(labels_np, dtype=torch.long, device=device)
@@ -219,6 +221,8 @@ def train(args=None):
               not args.no_sampler))
 
     early_stop = int(getattr(args, 'early_stop', 0) or 0)
+    if int(args.epochs) < 1:
+        raise NoValidCheckpoint('epochs must be at least 1 (got {})'.format(args.epochs))
     best_state = None
     best_auc = -1.0
     best_epoch = 0
@@ -271,8 +275,18 @@ def train(args=None):
     epochs_executed = epoch + 1
     print('train time=', '{:.5f}'.format(train_time))
 
-    if best_state is not None:
-        model.load_state_dict(best_state)
+    require_checkpoint(best_state, best_auc, epochs_executed)
+    model.load_state_dict(best_state)
+    model.eval()
+    replay_prob = predict_fraud_prob(model, x, valid_idx, eval_anchors, rels, known, args.eval_batch_size)
+    replay_auc = _auprc(labels[valid_idx], replay_prob)
+    verify_replay(replay_auc, best_auc)
+    if in_validation_only():
+        # Tuning run: report the selected checkpoint's validation AUPRC and stop. No train or
+        # test scoring happens here, and nothing is saved.
+        return {'valid_auprc': float(best_auc), 'best_epoch': best_epoch,
+                'epochs_executed': epochs_executed}, None
+    assert_test_allowed()
 
     def _evaluate(idx):
         p = predict_fraud_prob(model, x, idx, eval_anchors, rels, known, args.eval_batch_size).cpu().numpy()
