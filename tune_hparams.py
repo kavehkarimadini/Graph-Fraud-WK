@@ -50,11 +50,12 @@ if ROOT not in sys.path:
 
 from utils import notebook_runner as nr  # noqa: E402
 from utils.hparam_spaces import search_space  # noqa: E402
-from utils.split import validation_only  # noqa: E402
+from utils.split import last_split_hash, validation_only  # noqa: E402
 from utils.hparams import (  # noqa: E402
-    BENCHMARK_SEEDS, DATASETS, MODE_ENV, PAPER_EVALUATED, PRUNED_ERROR, REPO_ROOT,
+    BENCHMARK_SEEDS, DATASET_FILES, DATASETS, MODE_ENV, PAPER_EVALUATED, PRUNED_ERROR, REPO_ROOT,
     TUNING_N_TRIALS, TUNING_TRAIN_RATIO, canonical_dataset, needs_tuning, policy_table,
-    static_meta, tuned_path, validate_trial, validate_tuned_record,
+    anchor_candidate, dataset_fingerprint, portable_defaults, static_meta, tuned_path,
+    validate_trial, validate_tuned_record,
 )
 
 # Tuning builds its starting point from the runner defaults: ignore any stored tuned record.
@@ -91,12 +92,6 @@ MODELS = {
     'TAM': ('_tam_defaults', 'algorithms.TAM.TAM_main'),
 }
 assert set(MODELS) == set(PAPER_EVALUATED), 'MODELS and PAPER_EVALUATED must list the same models'
-
-DATASET_FILES = {
-    'yelpchi': 'YelpChi.mat', 'amazon': 'Amazon.mat', 'tfinance': 'tfinance',
-    'tsocial': 'tsocial', 'elliptic': 'elliptic_bitcoin_dataset', 'comp': 'comp.dgl',
-}
-
 
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -145,7 +140,7 @@ def base_params(model, ds):
 
 
 def anchor_trial(space, defaults):
-    return {k: defaults.get(k) for k in space}
+    return anchor_candidate(space, defaults)
 
 
 def sample_trials(space, n_trials, rng, anchor):
@@ -208,11 +203,12 @@ def _worker_main(spec_path):
     metrics = out[0] if isinstance(out, tuple) else out
     auc = metrics.get('valid_auprc') if isinstance(metrics, dict) else None
     with open(spec['result_path'], 'w', encoding='utf-8') as f:
-        json.dump(dict(valid_auprc=None if auc is None else float(auc)), f)
+        json.dump(dict(valid_auprc=None if auc is None else float(auc),
+                       split_hash=last_split_hash()), f)
 
 
 def run_one(model, ds, trial_idx, defaults, trial_params, seed, args, log_file):
-    """Run one (trial, seed) in a guarded worker process; return its validation AUPRC."""
+    """Run one (trial, seed) in a guarded worker process; return (validation AUPRC, split hash)."""
     from utils.run_guard import OOM_EXIT_CODE, OOT_EXIT_CODE, TIME_LIMIT_HOURS
     params = dict(defaults)
     params.update({k: v for k, v in trial_params.items()})
@@ -254,8 +250,9 @@ def run_one(model, ds, trial_idx, defaults, trial_params, seed, args, log_file):
         if code != 0 or not os.path.isfile(result_path):
             raise TrialStopped('worker exited with code {} (traceback in the tuning log)'.format(code))
         with open(result_path, 'r', encoding='utf-8') as f:
-            auc = json.load(f).get('valid_auprc')
-        return None if auc is None else float(auc)
+            result = json.load(f)
+        auc = result.get('valid_auprc')
+        return (None if auc is None else float(auc)), result.get('split_hash')
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -268,25 +265,6 @@ def _cleanup():
             torch.cuda.empty_cache()
     except Exception:  # pragma: no cover
         pass
-
-
-def dataset_fingerprint(ds, data_dir):
-    """Name and total byte size of the dataset files (cheap identity check)."""
-    path = os.path.join(data_dir, DATASET_FILES[ds])
-    if os.path.isfile(path):
-        size = os.path.getsize(path)
-    else:
-        size = sum(os.path.getsize(os.path.join(r, f)) for r, _d, fs in os.walk(path) for f in fs)
-    return dict(name=DATASET_FILES[ds], bytes=int(size))
-
-
-_NON_PORTABLE = ('gpu', 'seed', 'no_save', 'run_tag', 'train_ratio')
-
-
-def portable_defaults(defaults):
-    """Effective defaults minus machine-specific entries (paths, device, per-run seed)."""
-    return {k: v for k, v in defaults.items()
-            if k not in _NON_PORTABLE and not k.endswith(('_prefix', '_dir', '_path'))}
 
 
 def tune_pair(model, ds, args, seeds):
@@ -370,11 +348,13 @@ def tune_pair(model, ds, args, seeds):
             if i < len(done):
                 continue
             t0 = time.perf_counter()
-            aucs, error = [], None
+            aucs, hashes, error = [], [], None
             for j, seed in enumerate(seeds):
                 print('\n##### trial {} seed {} params {}'.format(i, seed, trial), file=log_file, flush=True)
                 try:
-                    aucs.append(run_one(model, ds, i, defaults, trial, seed, args, log_file))
+                    auc_i, hash_i = run_one(model, ds, i, defaults, trial, seed, args, log_file)
+                    aucs.append(auc_i)
+                    hashes.append(hash_i)
                 except TrialStopped as exc:  # OOT / OOM / worker crash
                     error = str(exc)
                     print('!!! trial {} seed {}: {}'.format(i, seed, error), file=log_file)
@@ -396,7 +376,7 @@ def tune_pair(model, ds, args, seeds):
                 error = 'missing or non-finite validation AUPRC for some seed'
             mean, std = _mean_std(aucs) if error is None else (None, None)
             rec = dict(trial=i, params=trial, seeds=seeds[:len(aucs)], valid_auprc=aucs,
-                       mean=mean, std=std, time_sec=round(time.perf_counter() - t0, 1), error=error)
+                       split_hashes=hashes, mean=mean, std=std, time_sec=round(time.perf_counter() - t0, 1), error=error)
             done.append(rec)
             if mean is not None and (best is None or (mean, -std) > (best['mean'], -best['std'])):
                 best = rec
@@ -410,8 +390,10 @@ def tune_pair(model, ds, args, seeds):
     if best is None:
         print('!!! {} / {}: every trial failed; nothing saved (see {})'.format(model, ds, log_path))
         return
+    complete = [r for r in done if r.get('error') is None]
     record = dict(meta)
     record.update(
+        split_hashes={str(sd): h for sd, h in zip(seeds, complete[0]['split_hashes'])} if complete else {},
         policy='Not evaluated in the original paper (paper/papers-to-read); hyperparameters '
                'selected by validation-only random search.',
         selection='mean validation AUPRC over seeds, then lower std; test split not used',

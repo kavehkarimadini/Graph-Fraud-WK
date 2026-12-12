@@ -179,7 +179,7 @@ Every training pod needs the tuned configs. Download them (`zip -r /workspace/tu
 
 ### 7.3 Train every model × dataset × ratio × seed
 
-Finished runs (`metrics.json`) and stopped runs (`OOT.txt` / `OOM.txt`) are skipped, so re-running the loop after an interruption continues where it stopped. Per-run logs go to `logs/`.
+A run is skipped only if `python -m utils.completion check` says it is complete (every artifact present with matching hashes, `COMPLETE.json` written last) or stopped by an OOT/OOM marker written for the same run identity under the current limits. A folder with `metrics.json` but no marker (an interrupted run) is run again. So re-running the loop after an interruption continues where it stopped. Per-run logs go to `logs/`.
 
 ```bash
 mkdir -p logs
@@ -193,11 +193,11 @@ for M in $MODELS GraphConsis; do for D in $DATASETS; do for R in $RATIOS; do for
   P=$(awk "BEGIN{print int($R*100+0.5)}")
   RUN="results/$M/$D/seed${S}_train$P"
   LOG="logs/${M}_${D}_train${P}_seed${S}.log"
-  if [ -f "$RUN/metrics.json" ] || [ -f "$RUN/OOT.txt" ] || [ -f "$RUN/OOM.txt" ]; then continue; fi
+  if python -m utils.completion check "$RUN" --model $M --dataset $D --seed $S --train_ratio $R > /dev/null; then continue; fi
   echo ">>> $M $D train=$R seed=$S"
   if [ "$M" = "GraphConsis" ]; then
     python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ --file_name "${GC_FILE[$D]}" \
-      --epochs 500 --seed $S --train_ratio $R --gpu 0 > "$LOG" 2>&1
+      --seed $S --train_ratio $R --gpu 0 > "$LOG" 2>&1
   else
     python algorithms/$M/${M}_main.py --dataset $D --data_prefix dataset/ \
       --seed $S --train_ratio $R --gpu 0 > "$LOG" 2>&1
@@ -213,13 +213,13 @@ done; done; done; done
 
 Run a subset by shortening the lists, e.g. one model on all datasets: `MODELS="BWGNN"`, or skip T-Social: `DATASETS="yelpchi amazon tfinance elliptic comp"`. Follow a run live with `tail -f logs/<file>.log`.
 
-Results: `results/<Model>/<dataset>/seed<seed>_train<pct>/`. A finished run has `config.json`, `metrics.json`, `predictions.npz`, `split.npz` and `checkpoint.pt`; a stopped run has only `OOT.txt` or `OOM.txt`.
+Results: `results/<Model>/<dataset>/seed<seed>_train<pct>/`. A finished run has `config.json`, `metrics.json`, `predictions.npz`, `split.npz`, `checkpoint.pt` and, written last, `COMPLETE.json` (artifact hashes and run identity). `config.json` also records the split hash, tuning provenance, selected epoch, validation score, and the hardware, limits, peak GPU memory and elapsed time. A stopped run has only `OOT.txt` or `OOM.txt`.
 
 ### 7.4 Check, then download
 
 ```bash
 # Per model: done / OOT / OOM (total should be 120 = 6 datasets x 4 ratios x 5 seeds)
-python -c "import glob,collections,pathlib as P; K={'metrics.json':'done','OOT.txt':'OOT','OOM.txt':'OOM'}; c=collections.defaultdict(collections.Counter); fs=glob.glob('results/*/*/seed*_train*/*'); [c[P.Path(f).parts[1]].update([K[P.Path(f).name]]) for f in fs if P.Path(f).name in K]; [print(m, dict(v), 'total', sum(v.values())) for m,v in sorted(c.items())]"
+python -c "import glob,collections,pathlib as P; K={'COMPLETE.json':'done','OOT.txt':'OOT','OOM.txt':'OOM'}; c=collections.defaultdict(collections.Counter); fs=glob.glob('results/*/*/seed*_train*/*'); [c[P.Path(f).parts[1]].update([K[P.Path(f).name]]) for f in fs if P.Path(f).name in K]; [print(m, dict(v), 'total', sum(v.values())) for m,v in sorted(c.items())]"
 # List every stopped run
 python -c "import glob; print(*sorted(glob.glob('results/*/*/seed*_train*/OO[TM].txt')), sep='\n')"
 # Runs that trained without a tuned config (should print 0: re-tune that pair and re-run)

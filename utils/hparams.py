@@ -23,8 +23,11 @@ follow the same policy as every other model.
 """
 from __future__ import print_function
 
+import hashlib
+import itertools
 import json
 import os
+import re
 import sys
 import warnings
 
@@ -201,6 +204,93 @@ MODE_ENV = 'HPARAM_MODE'
 DIAGNOSTIC_RUN_TAGS = ('tune', 'diagnostic')
 
 
+DATASET_FILES = {
+    'yelpchi': 'YelpChi.mat', 'amazon': 'Amazon.mat', 'tfinance': 'tfinance',
+    'tsocial': 'tsocial', 'elliptic': 'elliptic_bitcoin_dataset', 'comp': 'comp.dgl',
+}
+# Per-run / per-machine settings that never belong to a tuned configuration.
+NON_CONFIG_KEYS = frozenset({
+    'gpu', 'seed', 'no_save', 'run_tag', 'train_ratio', 'hparam_source', 'hparam_file',
+    'hparam_overrides', 'dataset_str', 'test_size'})
+_HEX64 = re.compile(r'^[0-9a-f]{64}$')
+_HASH_CACHE = os.path.join(REPO_ROOT, '.cache', 'dataset_sha256.json')
+
+
+def is_config_key(key):
+    return key not in NON_CONFIG_KEYS and not key.endswith(('_prefix', '_dir', '_path'))
+
+
+def portable_defaults(defaults):
+    """Effective defaults minus machine-specific entries (paths, device, per-run seed)."""
+    return {k: v for k, v in defaults.items() if is_config_key(k)}
+
+
+def _dataset_files(path):
+    if os.path.isfile(path):
+        return [('', path)]
+    out = []
+    for root, _dirs, files in os.walk(path):
+        for name in files:
+            full = os.path.join(root, name)
+            out.append((os.path.relpath(full, path).replace(os.sep, '/'), full))
+    return sorted(out)
+
+
+def dataset_fingerprint(dataset, data_dir=None):
+    """Content identity of a dataset's input files: name, total bytes and SHA-256 over every
+    file's relative path and bytes. Hashes are cached by (size, mtime) in ``.cache/``."""
+    ds = canonical_dataset(dataset)
+    data_dir = data_dir or os.environ.get('DATASET_DIR') or os.path.join(REPO_ROOT, 'dataset')
+    path = os.path.join(data_dir, DATASET_FILES[ds])
+    if not os.path.exists(path):
+        raise FileNotFoundError('dataset {} not found at {}'.format(ds, path))
+    try:
+        with open(_HASH_CACHE, 'r', encoding='utf-8') as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    digest, total, dirty = hashlib.sha256(), 0, False
+    for rel, full in _dataset_files(path):
+        st = os.stat(full)
+        key = os.path.abspath(full)
+        sig = [st.st_size, st.st_mtime_ns]
+        hit = cache.get(key)
+        if hit and hit.get('sig') == sig:
+            fh = hit['sha256']
+        else:
+            h = hashlib.sha256()
+            with open(full, 'rb') as f:
+                for chunk in iter(lambda: f.read(1 << 24), b''):
+                    h.update(chunk)
+            fh = h.hexdigest()
+            cache[key] = dict(sig=sig, sha256=fh)
+            dirty = True
+        digest.update('{}:{}:{};'.format(rel, st.st_size, fh).encode())
+        total += st.st_size
+    if dirty:
+        try:
+            os.makedirs(os.path.dirname(_HASH_CACHE), exist_ok=True)
+            with open(_HASH_CACHE, 'w', encoding='utf-8') as f:
+                json.dump(cache, f)
+        except OSError:
+            pass
+    return dict(name=DATASET_FILES[ds], bytes=int(total), sha256=digest.hexdigest())
+
+
+def anchor_candidate(space, defaults):
+    """Trial 0: the runner's own default for every searched key."""
+    return {k: defaults.get(k) for k in space}
+
+
+def expected_trial_count(space, anchor):
+    """Candidates a search can offer: the anchor plus distinct grid points, capped at 20."""
+    total = 1
+    for values in space.values():
+        total *= len(values)
+    in_grid = all(anchor.get(k) in space[k] for k in space)
+    return min(TUNING_N_TRIALS, total + (0 if in_grid else 1))
+
+
 class TunedConfigError(RuntimeError):
     """No usable tuned configuration for a final run (missing, stale or incompatible record)."""
 
@@ -242,7 +332,6 @@ def static_meta(model, dataset):
         selection_metric=SELECTION_METRIC,
         seeds=list(BENCHMARK_SEEDS),
         train_ratio=TUNING_TRAIN_RATIO,
-        n_trials=TUNING_N_TRIALS,
         max_epochs=None,
         impl_version=impl_version(model),
         search_space=search_space(model, ds),
@@ -276,6 +365,10 @@ def validate_trial(rec, index, candidate, seeds):
     if not (_finite(rec.get('mean')) and _finite(rec.get('std'))
             and abs(rec['mean'] - m) <= _TOL and abs(rec['std'] - sd) <= _TOL):
         out.append('trial {} stored mean/std do not match its scores'.format(index))
+    hashes = rec.get('split_hashes')
+    if (not isinstance(hashes, list) or len(hashes) != len(seeds)
+            or not all(isinstance(h, str) and _HEX64.match(h) for h in hashes)):
+        out.append('trial {} lacks per-seed split hashes'.format(index))
     return out
 
 
@@ -292,7 +385,49 @@ def best_trial_index(trials):
     return best
 
 
-def validate_tuned_record(record, model, dataset, expected=None):
+def _validate_provenance(record, space, ds):
+    """Fields the tuner must supply and the loader must not take on trust."""
+    out = []
+    if not isinstance(record.get('sampler_seed'), int) or isinstance(record.get('sampler_seed'), bool):
+        out.append('sampler_seed missing or not an integer')
+    if 'prune_margin' not in record:
+        out.append("missing field 'prune_margin'")
+    defaults = record.get('defaults')
+    if not isinstance(defaults, dict) or not defaults:
+        out.append('effective defaults missing')
+        defaults = None
+    elif any(not is_config_key(k) for k in defaults):
+        out.append('defaults contain machine-specific keys')
+    fp = record.get('dataset_file')
+    if (not isinstance(fp, dict) or fp.get('name') != DATASET_FILES.get(ds)
+            or not isinstance(fp.get('sha256'), str) or not _HEX64.match(fp['sha256'])
+            or not isinstance(fp.get('bytes'), int)):
+        out.append('dataset_file lacks a name, byte count and SHA-256 content hash')
+    sh = record.get('split_hashes')
+    if (not isinstance(sh, dict) or sorted(sh) != sorted(str(s) for s in BENCHMARK_SEEDS)
+            or not all(isinstance(v, str) and _HEX64.match(v) for v in sh.values())):
+        out.append('split_hashes must hold a SHA-256 for each of the five seeds')
+    cands = record.get('candidates')
+    if isinstance(cands, list) and cands and defaults is not None:
+        keys = set(space)
+        sigs = [json.dumps(c, sort_keys=True, default=str) for c in cands]
+        if len(set(sigs)) != len(sigs):
+            out.append('duplicate candidates')
+        anchor = anchor_candidate(space, defaults)
+        if _norm(cands[0]) != _norm(anchor):
+            out.append('trial 0 is not the default anchor')
+        if len(cands) != expected_trial_count(space, anchor):
+            out.append('{} candidates, expected {}'.format(
+                len(cands), expected_trial_count(space, anchor)))
+        for i, c in enumerate(cands[1:], 1):
+            if not isinstance(c, dict) or set(c) != keys or any(
+                    _norm(c[k]) not in _norm(space[k]) for k in keys):
+                out.append('candidate {} is outside the search space'.format(i))
+                break
+    return out
+
+
+def validate_tuned_record(record, model, dataset, expected=None, check_dataset=True):
     """Return the reasons ``record`` cannot be used (empty list = compatible).
 
     ``expected`` adds fields to compare, e.g. the running tuner's sampler seed, candidate
@@ -309,17 +444,32 @@ def validate_tuned_record(record, model, dataset, expected=None):
             problems.append('missing field {!r}'.format(key))
         elif _norm(record[key]) != _norm(value):
             problems.append('{} is {!r}, expected {!r}'.format(key, record[key], value))
+    problems.extend(_validate_provenance(record, want['search_space'], ds))
+    if check_dataset and 'dataset_file' not in (expected or {}):
+        try:
+            current = dataset_fingerprint(ds)
+            if _norm(record.get('dataset_file')) != _norm(current):
+                problems.append('dataset content changed since tuning (hash/size mismatch)')
+        except OSError as exc:
+            problems.append('cannot verify dataset content: {}'.format(exc))
     trials = record.get('trials')
     cands = record.get('candidates')
     if (not isinstance(trials, list) or not isinstance(cands, list)
-            or len(trials) != TUNING_N_TRIALS or len(cands) != TUNING_N_TRIALS):
-        problems.append('expected {} trials and {} candidates'.format(TUNING_N_TRIALS, TUNING_N_TRIALS))
+            or len(trials) != len(cands) or not trials):
+        problems.append('trials and candidates must be non-empty lists of equal length')
         return problems
     seeds = list(BENCHMARK_SEEDS)
     for i, rec in enumerate(trials):
         problems.extend(validate_trial(rec, i, cands[i], seeds))
     if problems:
         return problems
+    # every complete trial saw the same per-seed splits, and they are the recorded ones
+    split_hashes = record.get('split_hashes')
+    for rec in trials:
+        if rec.get('error') is None and _norm(dict(zip(map(str, seeds), rec['split_hashes']))) \
+                != _norm(split_hashes):
+            problems.append('trial {} used different splits from the record'.format(rec['trial']))
+            return problems
     best = best_trial_index(trials)
     if best is None:
         return ['no trial has five finite validation AUPRC scores']
@@ -400,6 +550,48 @@ def tuned_params(model, dataset, allow_untuned=False):
     return params
 
 
+def override_conflicts(model, dataset, params, supplied):
+    """Supplied settings that change the selected configuration.
+
+    Compared against the tuned parameters and the record's effective defaults, so changing
+    any recorded setting (e.g. ``epochs``) counts, not only searched keys. Machine and
+    per-run settings (paths, GPU, seed, tag) never conflict."""
+    if params.get('hparam_source') != 'tuned':
+        return {}
+    reference = dict(load_tuned(model, dataset).get('defaults') or {})
+    reference.update({k: v for k, v in params.items() if is_config_key(k)})
+    return {k: v for k, v in supplied.items()
+            if is_config_key(k) and k in reference and _norm(v) != _norm(reference[k])}
+
+
+def _reject_or_label(model, dataset, params, overridden, diagnostic):
+    message = '{} on {}: setting(s) {} differ from the tuned configuration'.format(
+        model, canonical_dataset(dataset), overridden)
+    if not diagnostic:
+        raise TunedConfigError(message + '. Remove the override or run as a diagnostic '
+                                         '(run_tag=diagnostic).')
+    warnings.warn(message + ' -- run labelled tuned_overridden.', stacklevel=3)
+    params['hparam_source'] = 'tuned_overridden'
+
+
+def merge_tuned_and_overrides(params, model, dataset, overrides):
+    """Notebook launch path: defaults, then the tuned record, then caller overrides.
+
+    Overrides that change a recorded setting are rejected in final runs; in diagnostic runs
+    (``run_tag`` diagnostic/tune or ``HPARAM_MODE`` not final) they apply and the run is
+    labelled ``tuned_overridden``."""
+    diagnostic = (overrides.get('run_tag') in DIAGNOSTIC_RUN_TAGS
+                  or params.get('run_tag') in DIAGNOSTIC_RUN_TAGS or hparam_mode() != 'final')
+    tuned = tuned_params(model, dataset, allow_untuned=diagnostic)
+    overridden = override_conflicts(model, dataset, tuned, overrides)
+    if overridden:
+        _reject_or_label(model, dataset, tuned, overridden, diagnostic)
+        params['hparam_overrides'] = overridden
+    params.update(tuned)
+    params.update(overrides)
+    return params
+
+
 def explicit_cli_dests(parser, argv=None):
     """``dest`` names of options the user actually typed on the command line."""
     argv = sys.argv[1:] if argv is None else argv
@@ -426,20 +618,13 @@ def apply_tuned_hparams(args, model, parser=None, dataset=None, argv=None):
         dataset = getattr(args, 'dataset', None) or getattr(args, 'file_name', None)
     diagnostic = (getattr(args, 'run_tag', None) in DIAGNOSTIC_RUN_TAGS) or hparam_mode() != 'final'
     params = tuned_params(model, dataset, allow_untuned=diagnostic)
-    overridden = {}
+    overridden = override_conflicts(
+        model, dataset, params, {k: getattr(args, k, None) for k in explicit})
     for key, value in params.items():
-        if key in explicit:
-            if params['hparam_source'] == 'tuned' and getattr(args, key, None) != value:
-                overridden[key] = getattr(args, key, None)
-            continue
-        setattr(args, key, value)
+        if key not in explicit:
+            setattr(args, key, value)
     if overridden:
-        message = '{} on {}: explicit flag(s) {} differ from the tuned configuration {}'.format(
-            model, canonical_dataset(dataset), overridden, {k: params[k] for k in overridden})
-        if not diagnostic:
-            raise TunedConfigError(message + '. Remove the flag(s) or run as a diagnostic.')
-        warnings.warn(message + ' -- run labelled tuned_overridden.', stacklevel=2)
-        params['hparam_source'] = 'tuned_overridden'
+        _reject_or_label(model, dataset, params, overridden, diagnostic)
         args.hparam_source = 'tuned_overridden'
         args.hparam_overrides = overridden
     ds = canonical_dataset(dataset)

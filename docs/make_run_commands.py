@@ -23,7 +23,7 @@ def train_cmd(model, ds, ratio, seed):
     common = '--seed {} --train_ratio {} --gpu 0'.format(seed, ratio)
     if model == 'GraphConsis':
         return ('python algorithms/GraphConsis/supervised_train.py --train_prefix dataset/ '
-                '--file_name {} --epochs 500 {}'.format(GRAPHCONSIS_FILE[ds], common))
+                '--file_name {} {}'.format(GRAPHCONSIS_FILE[ds], common))
     return 'python algorithms/{m}/{m}_main.py --dataset {d} --data_prefix dataset/ {c}'.format(
         m=model, d=ds, c=common)
 
@@ -50,7 +50,7 @@ def main():
       'bottom never overwrites anything (`config.json` records `train_ratio` and `hparam_source`).')
     w('- Limits per run: more than 6 hours stops the run and writes `OOT.txt` (exit code 124); more '
       'than 110 GB of GPU memory stops it and writes `OOM.txt` (exit code 125), both in the run folder. '
-      'Skip a command whose folder already has `metrics.json`, `OOT.txt` or `OOM.txt`.')
+      'Skip a command only if `python -m utils.completion check <run folder> --model M --dataset D --seed S --train_ratio R` exits 0 (complete run, or an OOT/OOM marker for the same run and limits).')
     w('')
     n_tune = sum(1 for m in models for d in DATASETS if not uses_paper_hparams(m, d))
     n_train = len(models) * len(DATASETS) * len(RATIOS) * len(SEEDS)

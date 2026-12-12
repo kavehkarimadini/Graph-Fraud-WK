@@ -10,7 +10,8 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
-from utils.hparams import tuned_params
+from utils.hparams import merge_tuned_and_overrides, tuned_params
+from utils.run_guard import launch_guarded
 
 GRAPHCONSIS_FILES = {
     'yelpchi': 'YelpChi.mat',
@@ -385,12 +386,12 @@ def _graphconsis_defaults(dataset, root):
         learning_rate=0.01,
         train_prefix=str(ddir) + os.sep,
         file_name=file_name,
-        epochs=50 if ds != 'tsocial' else 20,
+        epochs=paper['epochs'],
         dropout=0.0,
         weight_decay=0.0,
         dim_1=paper['dim_1'],
         dim_2=paper['dim_2'],
-        batch_size=512 if ds != 'tsocial' else 256,
+        batch_size=paper['batch_size'],
         sigmoid=False,
         context_dim=paper['context_dim'],
         consis_threshold=paper['consis_threshold'],
@@ -401,7 +402,7 @@ def _graphconsis_defaults(dataset, root):
         save_dir=str(notebook_runs_dir(root)),
         test_size=test_size,
         train_ratio=0.4,
-        early_stop=25,
+        early_stop=paper['early_stop'],
         no_save=False,
         run_tag=None,
         dataset_str='elliptic' if ds == 'elliptic' else os.path.splitext(file_name)[0],
@@ -444,14 +445,13 @@ def run_graphconsis(dataset='yelpchi', download=True, **overrides):
     from algorithms.GraphConsis.supervised_train import train
 
     params = _graphconsis_defaults(dataset, root)
-    params.update(tuned_params('GraphConsis', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'GraphConsis', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             dim_1=params['dim_1'])
     print('GraphConsis', params['file_name'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'GraphConsis')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -464,14 +464,13 @@ def run_bwgnn(dataset='tfinance', download=True, **overrides):
     from algorithms.BWGNN.BWGNN_main import train
 
     params = _bwgnn_defaults(dataset, root)
-    params.update(tuned_params('BWGNN', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'BWGNN', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['hid_dim'], order=params['order'])
     print('BWGNN', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'BWGNN')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -515,13 +514,12 @@ def run_splitgnn(dataset='comp', download=True, **overrides):
     from algorithms.SplitGNN.SplitGNN_main import train
 
     params = _splitgnn_defaults(dataset, root)
-    params.update(tuned_params('SplitGNN', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'SplitGNN', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'])
     print('SplitGNN', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'SplitGNN')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -567,13 +565,12 @@ def run_dgagnn(dataset='yelpchi', download=True, **overrides):
     from algorithms.DGAGNN.DGAGNN_main import train
 
     params = _dgagnn_defaults(dataset, root)
-    params.update(tuned_params('DGAGNN', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'DGAGNN', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'])
     print('DGA-GNN', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'DGAGNN')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -620,14 +617,13 @@ def run_glhad(dataset='yelpchi', download=True, **overrides):
     from algorithms.GLHAD.GLHAD_main import train
 
     params = _glhad_defaults(dataset, root)
-    params.update(tuned_params('GLHAD', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'GLHAD', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['hid_dim'])
     print('GLHAD', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'GLHAD')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -674,14 +670,13 @@ def run_bsl(dataset='yelpchi', download=True, **overrides):
     from algorithms.BSL.BSL_main import train
 
     params = _bsl_defaults(dataset, root)
-    params.update(tuned_params('BSL', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'BSL', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['hid_dim'])
     print('BSL', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'BSL')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -731,14 +726,13 @@ def run_caregnn(dataset='yelpchi', download=True, **overrides):
     from algorithms.CAREGNN.CAREGNN_main import train
 
     params = _caregnn_defaults(dataset, root)
-    params.update(tuned_params('CAREGNN', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'CAREGNN', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['emb_size'])
     print('CARE-GNN', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'CAREGNN')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -785,14 +779,13 @@ def run_h2fdetector(dataset='yelpchi', download=True, **overrides):
     from algorithms.H2FDetector.H2FDetector_main import train
 
     params = _h2fdetector_defaults(dataset, root)
-    params.update(tuned_params('H2FDetector', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'H2FDetector', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['intra_dim'] * params['head'])
     print('H2-FDetector', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'H2FDetector')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -839,14 +832,13 @@ def run_fraudre(dataset='yelpchi', download=True, **overrides):
     from algorithms.FRAUDRE.FRAUDRE_main import train
 
     params = _fraudre_defaults(dataset, root)
-    params.update(tuned_params('FRAUDRE', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'FRAUDRE', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['embed_dim'])
     print('FRAUDRE', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'FRAUDRE')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -894,14 +886,13 @@ def run_pcgnn(dataset='yelpchi', download=True, **overrides):
     from algorithms.PCGNN.PCGNN_main import train
 
     params = _pcgnn_defaults(dataset, root)
-    params.update(tuned_params('PCGNN', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'PCGNN', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['emb_size'])
     print('PC-GNN', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'PCGNN')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -948,14 +939,13 @@ def run_sparsegad(dataset='yelpchi', download=True, **overrides):
     from algorithms.SparseGAD.SparseGAD_main import train
 
     params = _sparsegad_defaults(dataset, root)
-    params.update(tuned_params('SparseGAD', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'SparseGAD', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['hidden'])
     print('SparseGAD', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'SparseGAD')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1005,14 +995,13 @@ def run_amnet(dataset='yelpchi', download=True, **overrides):
     from algorithms.AMNet.AMNet_main import train
 
     params = _amnet_defaults(dataset, root)
-    params.update(tuned_params('AMNet', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'AMNet', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['hidden'])
     print('AMNet', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'AMNet')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1059,14 +1048,13 @@ def run_ghrn(dataset='yelpchi', download=True, **overrides):
     from algorithms.GHRN.GHRN_main import train
 
     params = _ghrn_defaults(dataset, root)
-    params.update(tuned_params('GHRN', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'GHRN', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['hid_dim'])
     print('GHRN', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'GHRN')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1121,14 +1109,13 @@ def run_ggcn(dataset='yelpchi', download=True, **overrides):
     from algorithms.GGCN.GGCN_main import train
 
     params = _ggcn_defaults(dataset, root)
-    params.update(tuned_params('GGCN', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'GGCN', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['hidden'])
     print('GGCN', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'GGCN')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1175,14 +1162,13 @@ def run_tam(dataset='yelpchi', download=True, **overrides):
     from algorithms.TAM.TAM_main import train
 
     params = _tam_defaults(dataset, root)
-    params.update(tuned_params('TAM', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'TAM', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['embedding_dim'])
     print('TAM', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'TAM')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1231,14 +1217,13 @@ def run_gdn(dataset='yelpchi', download=True, **overrides):
     from algorithms.GDN.GDN_main import train
 
     params = _gdn_defaults(dataset, root)
-    params.update(tuned_params('GDN', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'GDN', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['emb_size'])
     print('GDN', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'GDN')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1293,14 +1278,13 @@ def run_igsl(dataset='yelpchi', download=True, **overrides):
     from algorithms.IGSL.IGSL_main import train
 
     params = _igsl_defaults(dataset, root)
-    params.update(tuned_params('IGSL', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'IGSL', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['emb_size'])
     print('IGSL', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'IGSL')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1353,8 +1337,7 @@ def run_cgnn(dataset='yelpchi', download=True, **overrides):
     from algorithms.CGNN.CGNN_main import train
 
     params = _cgnn_defaults(dataset, root)
-    params.update(tuned_params('CGNN', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'CGNN', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
@@ -1362,7 +1345,7 @@ def run_cgnn(dataset='yelpchi', download=True, **overrides):
         if params.get('n_black'):
             params['run_tag'] += '_black{}'.format(params['n_black'])
     print('CGNN', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'CGNN')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1416,14 +1399,13 @@ def run_h2ide(dataset='yelpchi', download=True, **overrides):
     from algorithms.H2IDE.H2IDE_main import train
 
     params = _h2ide_defaults(dataset, root)
-    params.update(tuned_params('H2IDE', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'H2IDE', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['n_factors'] * params['factor_dim'])
     print('H2IDE', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'H2IDE')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1457,14 +1439,13 @@ def run_gaga(dataset='yelpchi', download=True, **overrides):
     from algorithms.GAGA.GAGA_main import train
 
     params = _gaga_defaults(dataset, root)
-    params.update(tuned_params('GAGA', params['dataset']))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'GAGA', params['dataset'], overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['emb_dim'])
     print('GAGA', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'GAGA')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1517,14 +1498,13 @@ def run_cofraud(dataset='yelpchi', download=True, **overrides):
     from algorithms.COFRAUD.COFRAUD_main import train
 
     params = _cofraud_defaults(dataset, root)
-    params.update(tuned_params('COFRAUD', params.get('dataset_str') or params.get('dataset') or dataset))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'COFRAUD', params.get('dataset_str') or params.get('dataset') or dataset, overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['hidden'])
     print('COFRAUD', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'COFRAUD')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1563,13 +1543,12 @@ def run_pmp(dataset='amazon', download=True, **overrides):
     from algorithms.PMP.PMP_main import train
 
     params = _pmp_defaults(dataset, root)
-    params.update(tuned_params('PMP', params['dataset']))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'PMP', params['dataset'], overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'], hid_dim=params['hid_dim'])
     print('PMP', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'PMP')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1602,14 +1581,13 @@ def run_sec_gfd(dataset='tfinance', download=True, **overrides):
     from algorithms.SEC_GFD.SEC_GFD_main import train
 
     params = _sec_gfd_defaults(dataset, root)
-    params.update(tuned_params('SEC_GFD', params['dataset']))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'SEC_GFD', params['dataset'], overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['hid_dim'], order=params['order'])
     print('SEC-GFD', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'SEC_GFD')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1647,14 +1625,13 @@ def run_apf(dataset='yelpchi', download=True, **overrides):
     from algorithms.APF.APF_main import train
 
     params = _apf_defaults(dataset, root)
-    params.update(tuned_params('APF', params['dataset']))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'APF', params['dataset'], overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['hid_dim'], K=params['K'])
     print('APF', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'APF')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 
@@ -1692,14 +1669,13 @@ def run_gfgad(dataset='amazon', download=True, **overrides):
     from algorithms.GFGAD.GFGAD_main import train
 
     params = _gfgad_defaults(dataset, root)
-    params.update(tuned_params('GFGAD', params['dataset']))
-    params.update(overrides)
+    params = merge_tuned_and_overrides(params, 'GFGAD', params['dataset'], overrides)
     if not params.get('run_tag'):
         params['run_tag'] = make_run_tag(
             epochs=params['epochs'], learning_rate=params['learning_rate'],
             hid_dim=params['hidden'], lam=params['lam'])
     print('GFGAD', params['dataset'], '->', params['save_dir'])
-    metrics, out_dir = train(argparse.Namespace(**params))
+    metrics, out_dir = launch_guarded(train, params, 'GFGAD')
     zip_path = zip_and_download(out_dir) if download else (zip_run_folder(out_dir) if out_dir else None)
     return {'metrics': metrics, 'out_dir': out_dir, 'zip_path': zip_path, 'params': params}
 

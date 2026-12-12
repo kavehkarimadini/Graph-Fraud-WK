@@ -22,8 +22,12 @@ The limits can be changed for testing with environment variables
 """
 from __future__ import print_function
 
+import json
 import os
+import platform
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 from datetime import datetime
@@ -39,6 +43,54 @@ STATUS_FILES = (OOT_FILE, OOM_FILE)
 _GIB = 1024 ** 3
 _OOM_MARKERS = ('out of memory', 'cublas_status_alloc_failed', 'cudnn_status_alloc_failed',
                 'cudaerrormemoryallocation', 'cuda_error_out_of_memory')
+
+
+_ACTIVE = [None]
+
+
+class RunStopped(RuntimeError):
+    """A guarded run ended on a resource limit (``status`` is 'OOT' or 'OOM')."""
+
+    def __init__(self, status, detail=''):
+        super(RunStopped, self).__init__('{}: {}'.format(status, detail) if detail else status)
+        self.status = status
+        self.detail = detail
+
+
+class RunFailed(RuntimeError):
+    """A guarded run failed for a reason other than OOT/OOM (an implementation error)."""
+
+
+def _git_commit():
+    try:
+        root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+        return subprocess.check_output(['git', '-C', root, 'rev-parse', 'HEAD'],
+                                       stderr=subprocess.DEVNULL).decode().strip()
+    except Exception:  # pylint: disable=broad-except
+        return None
+
+
+def current_resources():
+    """Hardware, enforced limits, elapsed time and peak GPU memory of the active guarded run
+    (``None`` outside a guarded run). Stored in every run's ``config.json``."""
+    guard = _ACTIVE[0]
+    if guard is None or guard.started is None:
+        return None
+    out = dict(time_limit_hours=guard.time_limit_hours, vram_limit_gb=guard.vram_limit_gb,
+               elapsed_sec=round(time.time() - guard.started, 1), host=platform.node(),
+               python=platform.python_version(), git_commit=_git_commit(),
+               gpu=None, peak_reserved_gb=_peak_vram_gb(guard.gpu_info))
+    if guard.gpu_info:
+        out['gpu'] = dict(name=guard.gpu_info['name'], total_gb=round(guard.gpu_info['total_gb'], 2),
+                          allocator_cap_gb=round(guard.gpu_info['cap_gb'], 2),
+                          device=guard.gpu_info['device'])
+    try:
+        import torch
+        out['torch'] = torch.__version__
+        out['cuda'] = torch.version.cuda
+    except ImportError:
+        pass
+    return out
 
 
 def is_oom_error(exc):
@@ -196,6 +248,7 @@ class _Guard(object):
         else:
             print('Run limits: {:g} h (no GPU)'.format(self.time_limit_hours))
         self.started = time.time()
+        _ACTIVE[0] = self
         self._timer = threading.Timer(self.time_limit_hours * 3600.0, self._on_timeout)
         self._timer.daemon = True
         self._timer.start()
@@ -209,6 +262,7 @@ class _Guard(object):
             sys.exit(OOM_EXIT_CODE)
         finally:
             self._timer.cancel()
+            _ACTIVE[0] = None
 
 
 def guarded_call(fn, out_dir, run_info=None, gpu=0, time_limit_hours=None, vram_limit_gb=None):
@@ -224,3 +278,53 @@ def run_guarded(train_fn, args, model_name, run_tag=None):
                 seed=getattr(args, 'seed', None), train_ratio=getattr(args, 'train_ratio', None),
                 run_dir=out_dir)
     return guarded_call(lambda: train_fn(args), out_dir, info, gpu=getattr(args, 'gpu', 0))
+
+
+def _worker_main(spec_path):
+    """Subprocess entry: run one guarded training from a JSON spec, write its result file."""
+    import argparse
+    import importlib
+    with open(spec_path, 'r', encoding='utf-8') as f:
+        spec = json.load(f)
+    train_fn = getattr(importlib.import_module(spec['module']), spec.get('function', 'train'))
+    ns = argparse.Namespace(**spec['params'])
+    out = run_guarded(train_fn, ns, spec['model'])
+    metrics, out_dir = out if isinstance(out, tuple) else (out, None)
+    with open(spec['result_path'], 'w', encoding='utf-8') as f:
+        json.dump(dict(metrics=metrics, out_dir=out_dir), f, default=float)
+
+
+def launch_guarded(train_fn, params, model):
+    """Official notebook launch route: train in a guarded child process.
+
+    The child enforces the OOT / OOM limits exactly like the CLI (the watchdog may end
+    the process, which must not be the notebook kernel). Returns ``(metrics, out_dir)``;
+    raises ``RunStopped`` for OOT / OOM and ``RunFailed`` for any other error."""
+    work = tempfile.mkdtemp(prefix='guarded_')
+    spec_path = os.path.join(work, 'spec.json')
+    result_path = os.path.join(work, 'result.json')
+    with open(spec_path, 'w', encoding='utf-8') as f:
+        json.dump(dict(module=train_fn.__module__, function=train_fn.__name__, model=model, params=params,
+                       result_path=result_path), f, default=str)
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    env = dict(os.environ, PYTHONPATH=root + os.pathsep + os.environ.get('PYTHONPATH', ''))
+    proc = subprocess.Popen([sys.executable, '-m', 'utils.run_guard', '--_worker', spec_path],
+                            cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            universal_newlines=True)
+    for line in proc.stdout:
+        print(line, end='')
+    code = proc.wait()
+    if code in (OOT_EXIT_CODE, OOM_EXIT_CODE):
+        raise RunStopped('OOT' if code == OOT_EXIT_CODE else 'OOM',
+                         'see {} in the run folder'.format(OOT_FILE if code == OOT_EXIT_CODE else OOM_FILE))
+    if code != 0 or not os.path.isfile(result_path):
+        raise RunFailed('{} failed with exit code {} (implementation error, not OOT/OOM)'.format(
+            model, code))
+    with open(result_path, 'r', encoding='utf-8') as f:
+        result = json.load(f)
+    return result['metrics'], result['out_dir']
+
+
+if __name__ == '__main__':
+    if len(sys.argv) == 3 and sys.argv[1] == '--_worker':
+        _worker_main(sys.argv[2])

@@ -39,6 +39,15 @@ DATASET_DEFAULTS = {
     'tsocial': dict(_PAPER, dim_1=64, dim_2=32, context_dim=16),
 }
 FALLBACK_DEFAULTS = dict(_PAPER)
+# Training budget: the single source for the CLI, the notebook and the tuner (all read
+# DATASET_DEFAULTS). The paper does not state epochs, patience or batch size. The T-Social
+# values (20 epochs, batch 256) are resource-driven reductions that still need the
+# supervisor's approval or a reference setting: see UNAPPROVED_REDUCTIONS.
+_BUDGET = dict(epochs=50, early_stop=25, batch_size=512)
+DATASET_DEFAULTS['yelpchi'].update(_BUDGET)
+DATASET_DEFAULTS['tsocial'].update(_BUDGET, epochs=20, batch_size=256)
+FALLBACK_DEFAULTS.update(_BUDGET)
+UNAPPROVED_REDUCTIONS = {'tsocial': ['epochs 50 -> 20', 'batch_size 512 -> 256', 'dim_1/dim_2 200/100 -> 64/32', 'context_dim 128 -> 16']}
 
 
 def apply_dataset_defaults(args):
@@ -55,14 +64,14 @@ def parse_args():
     parser.add_argument('--learning_rate', type=float, default=0.01)
     parser.add_argument('--train_prefix', type=str, default='../../dataset/')
     parser.add_argument('--file_name', type=str, default='YelpChi.mat')
-    parser.add_argument('--epochs', type=int, default=10)
+    parser.add_argument('--epochs', type=int, default=None)
     parser.add_argument('--dropout', type=float, default=0.0)
     parser.add_argument('--weight_decay', type=float, default=0.0)
     parser.add_argument('--dim_1', type=int, default=None, help='Layer-1 width (paper: 200).')
     parser.add_argument('--dim_2', type=int, default=None, help='Layer-2 width (paper: 100).')
     parser.add_argument('--consis_threshold', type=float, default=None,
                         help='Drop neighbours whose consistency score (Eq. 3) is below this.')
-    parser.add_argument('--batch_size', type=int, default=512)
+    parser.add_argument('--batch_size', type=int, default=None)
     parser.add_argument('--sigmoid', action='store_true',
                         help='Independent sigmoid/BCE outputs instead of the paper\'s softmax / '
                              'cross-entropy (not used in the benchmark).')
@@ -75,7 +84,7 @@ def parse_args():
     parser.add_argument('--run_tag', type=str, default=None,
                         help='Optional suffix on the output folder (e.g. a timestamp).')
     add_save_args(parser)
-    add_protocol_split_args(parser)
+    add_protocol_split_args(parser, early_stop=None)
     return apply_tuned_hparams(parser.parse_args(), 'GraphConsis', parser)
 
 

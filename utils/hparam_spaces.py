@@ -87,7 +87,7 @@ SPACES = {
         learning_rate=[1e-3, 5e-3, 1e-2, 5e-2], weight_decay=[1e-5, 1e-4, 1e-3, 1e-2]),
     'GraphConsis': dict(
         dim_1=[32, 64, 128, 200], dim_2=[32, 64, 100], samples_1=[5, 10, 25],
-        samples_2=[5, 10], consis_threshold=[0.0, 0.05, 0.1, 0.3], context_dim=[0, 64, 128],
+        samples_2=[5, 10], consis_threshold=[0.05, 0.1, 0.3], context_dim=[64, 128],   # no 0: would ablate the defining components
         dropout=DROPOUT, batch_size=BATCH,
         learning_rate=[1e-3, 5e-3, 1e-2, 5e-2], weight_decay=[0.0, 1e-5, 1e-4]),
     'H2FDetector': dict(
@@ -145,7 +145,7 @@ DATASET_OVERRIDES = {
         'GGCN': dict(hidden=[10, 16, 32], nlayers=[2]),
         'GHRN': dict(hid_dim=[10, 16, 32]),
         'GLHAD': dict(hid_dim=[10, 16, 32]),
-        'GraphConsis': dict(dim_1=[32, 64, 128], dim_2=[32, 64], context_dim=[0, 16],
+        'GraphConsis': dict(dim_1=[32, 64, 128], dim_2=[32, 64], context_dim=[16, 32],
                             batch_size=[256, 512]),
         'H2FDetector': dict(intra_dim=[8, 16], head=[2, 4]),
         'IGSL': dict(emb_size=[32, 64]),

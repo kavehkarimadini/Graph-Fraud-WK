@@ -1,5 +1,6 @@
 """Stratified train/test splitting for imbalanced fraud labels."""
 import contextlib
+import hashlib
 
 import numpy as np
 from sklearn.model_selection import train_test_split
@@ -80,6 +81,22 @@ def split_report(labels, train_idx, test_idx, valid_idx=None, discarded_idx=None
 
 
 _VALIDATION_ONLY = [False]
+_LAST_SPLIT_HASH = [None]
+
+
+def split_hash(train_idx, valid_idx, test_idx):
+    """SHA-256 of the canonical train / valid / test node sets (order-independent)."""
+    h = hashlib.sha256()
+    for name, idx in (('train', train_idx), ('valid', valid_idx), ('test', test_idx)):
+        arr = np.sort(np.asarray(idx, dtype=np.int64))
+        h.update('{}:{};'.format(name, arr.size).encode())
+        h.update(arr.tobytes())
+    return h.hexdigest()
+
+
+def last_split_hash():
+    """Hash of the split produced by the most recent ``protocol_split`` call in this process."""
+    return _LAST_SPLIT_HASH[0]
 
 
 def in_validation_only():
@@ -178,6 +195,10 @@ def protocol_split(labels, train_ratio=0.4, valid_ratio=VALID_RATIO, test_ratio=
         train_idx, discarded_idx = _nested_train_subset(
             strat, train_pool, used_ratio / max_train, seed)
 
+    # Hash the canonical sets before any validation-only substitution, so tuning and final
+    # runs of the same (dataset, seed, ratio) report the same identity.
+    canonical_hash = split_hash(train_idx, valid_idx, test_idx)
+    _LAST_SPLIT_HASH[0] = canonical_hash
     validation_only_mode = in_validation_only()
     if validation_only_mode and substitute_test:
         test_idx = valid_idx.copy()
@@ -191,6 +212,7 @@ def protocol_split(labels, train_ratio=0.4, valid_ratio=VALID_RATIO, test_ratio=
         'seed': int(seed),
         'stratified': not _STRAT_FALLBACK[0],
         'nested_train_subsets': True,
+        'split_hash': canonical_hash,
         'validation_only': bool(validation_only_mode),
         'test_substituted_by_valid': bool(validation_only_mode and substitute_test),
         'protocol': 'fixed_valid_test',

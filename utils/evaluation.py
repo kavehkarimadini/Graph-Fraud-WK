@@ -143,6 +143,12 @@ def run_dir_from_args(args, model_name, run_tag=None):
                           train_ratio=0.4 if train_ratio is None else train_ratio)
 
 
+def _atomic_npz(path, **arrays):
+    tmp = path[:-4] + '.tmp.npz'
+    np.savez_compressed(tmp, **arrays)
+    os.replace(tmp, path)
+
+
 def save_run_outputs(
     save_dir,
     model_name,
@@ -184,9 +190,25 @@ def save_run_outputs(
         config.update(complexity)
         print('complexity:', complexity)
 
-    config_path = os.path.join(save_dir, 'config.json')
-    with open(config_path, 'w', encoding='utf-8') as f:
-        json.dump(config, f, indent=2, default=str)
+    from utils.completion import atomic_json, write_completion
+    from utils.run_guard import current_resources
+    config = dict(config)
+    resources = current_resources()
+    if resources is not None:
+        config['resources'] = resources            # hardware, enforced limits, peak memory
+    if split_info and split_info.get('split_hash'):
+        config['split_hash'] = split_info['split_hash']
+    if config.get('hparam_file'):
+        record = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', config['hparam_file'])
+        if os.path.isfile(record):
+            from utils.completion import sha256_file
+            config['hparam_record_sha256'] = sha256_file(record)
+    # Artifacts are written atomically; COMPLETE.json goes last (see utils/completion.py), so a
+    # run killed part-way is never mistaken for a finished one.
+    for stale in ('COMPLETE.json',):
+        if os.path.isfile(os.path.join(save_dir, stale)):
+            os.remove(os.path.join(save_dir, stale))
+    atomic_json(os.path.join(save_dir, 'config.json'), config, default=str)
 
     metrics_payload = {
         'model': model_name,
@@ -198,9 +220,7 @@ def save_run_outputs(
     if complexity:
         metrics_payload['complexity'] = complexity
 
-    metrics_path = os.path.join(save_dir, 'metrics.json')
-    with open(metrics_path, 'w', encoding='utf-8') as f:
-        json.dump(metrics_payload, f, indent=2)
+    atomic_json(os.path.join(save_dir, 'metrics.json'), metrics_payload)
 
     split_arrays = {}
     if train_indices is not None:
@@ -216,10 +236,10 @@ def save_run_outputs(
     if y_test is not None:
         split_arrays['y_test'] = np.asarray(y_test)
     if split_arrays:
-        np.savez_compressed(os.path.join(save_dir, 'split.npz'), **split_arrays)
+        _atomic_npz(os.path.join(save_dir, 'split.npz'), **split_arrays)
 
     if predictions is not None or probabilities is not None:
-        np.savez_compressed(
+        _atomic_npz(
             os.path.join(save_dir, 'predictions.npz'),
             predictions=np.asarray(predictions) if predictions is not None else np.array([]),
             probabilities=np.asarray(probabilities) if probabilities is not None else np.array([]),
@@ -233,8 +253,11 @@ def save_run_outputs(
             'config': config,
             'state_dict': model.state_dict(),
         }
-        torch.save(payload, checkpoint_path)
+        tmp_ckpt = checkpoint_path + '.tmp'
+        torch.save(payload, tmp_ckpt)
+        os.replace(tmp_ckpt, checkpoint_path)
 
+    write_completion(save_dir, config, split_info)
     print('Run saved to: {}'.format(os.path.abspath(save_dir)))
     for name in ['config.json', 'metrics.json', 'split.npz', 'predictions.npz', 'checkpoint.pt']:
         path = os.path.join(save_dir, name)

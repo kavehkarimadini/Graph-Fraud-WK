@@ -19,8 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 OUT = Path(__file__).resolve().parent / "data"
 
-DATASETS = ["Amazon", "YelpChi", "T-Finance", "Elliptic", "FDCompCN"]
-METRICS = ["g_mean", "auroc", "auprc", "f1_macro"]
+DATASETS = ["Amazon", "YelpChi", "T-Finance", "T-Social", "Elliptic", "FDCompCN"]
+METRICS = ["g_mean", "auroc", "auprc", "f1_macro", "f1_fraud"]
+METRIC_HEADERS = ["G-Mean", "AUROC", "AUPRC", "F1-Macro", "Fraud-F1"]
 RATIOS = [0.1, 0.2, 0.3, 0.4]
 
 DATASET_ALIASES = {
@@ -29,6 +30,8 @@ DATASET_ALIASES = {
     "yelp": "YelpChi",
     "tfinance": "T-Finance",
     "t-finance": "T-Finance",
+    "tsocial": "T-Social",
+    "t-social": "T-Social",
     "elliptic": "Elliptic",
     "comp": "FDCompCN",
     "fdcompcn": "FDCompCN",
@@ -43,6 +46,7 @@ def norm_dataset(name: str) -> str | None:
         "yelpchi": "YelpChi",
         "yelp": "YelpChi",
         "tfinance": "T-Finance",
+        "tsocial": "T-Social",
         "elliptic": "Elliptic",
         "comp": "FDCompCN",
         "fdcompcn": "FDCompCN",
@@ -141,14 +145,79 @@ def _record_from_metrics(
         "per_epoch_sec": per_epoch,
         "num_parameters": n_params,
         "source": str(metrics_path.relative_to(ROOT)),
+        "seed": config.get("seed"),
+        "split_hash": config.get("split_hash"),
+        "config_id": (config.get("hparam_source"), config.get("hparam_record_sha256"),
+                      config.get("epochs"), config.get("learning_rate")),
     }
     for m in METRICS:
         row[m] = _safe_float(test.get(m)) if isinstance(test, dict) else None
     return row
 
 
+ACTIVE_RUN = re.compile(r"seed(\d+)_train(\d+)")
+FAILURES: list[dict] = []
+
+
+def collect_active_layout() -> list[dict]:
+    """results/<Model>/<dataset>/seed<seed>_train<pct>/ -- completed runs only.
+
+    A run counts only with a valid COMPLETE.json (all artifacts present, hashes match, the
+    identity agrees with the folder). OOT / OOM and interrupted runs go to FAILURES."""
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from utils.completion import run_state
+
+    rows: list[dict] = []
+    for model_dir in sorted(p for p in RESULTS.iterdir() if p.is_dir()):
+        for ds_dir in sorted(p for p in model_dir.iterdir() if p.is_dir()):
+            ds = norm_dataset(ds_dir.name)
+            if not ds:
+                continue
+            for run in sorted(p for p in ds_dir.iterdir() if p.is_dir()):
+                m = ACTIVE_RUN.fullmatch(run.name)
+                if not m:
+                    continue
+                seed, ratio = int(m.group(1)), int(m.group(2)) / 100.0
+                state, detail = run_state(
+                    str(run), dict(model=model_dir.name, dataset=ds_dir.name, seed=seed,
+                                   train_ratio=ratio))
+                if state == "complete":
+                    r = _record_from_metrics(model_dir.name, ds, ratio, run / "metrics.json")
+                    if r:
+                        r["seed"] = seed
+                        rows.append(r)
+                else:
+                    FAILURES.append(dict(model=model_dir.name, dataset=ds, seed=seed,
+                                         train_ratio=ratio, state=state, detail=detail,
+                                         path=str(run.relative_to(ROOT))))
+    return rows
+
+
+def dedupe(rows: list[dict]) -> tuple[list[dict], list[dict]]:
+    """One row per (model, dataset, ratio, seed). Identical duplicates collapse; duplicates that
+    disagree on the split or configuration are incompatible: all copies are dropped and reported."""
+    groups: dict = defaultdict(list)
+    keep: list[dict] = []
+    for r in rows:
+        if r.get("seed") is None:
+            keep.append(r)          # legacy layouts without a recorded seed
+        else:
+            groups[(r["model"], r["dataset"], r["train_ratio"], int(r["seed"]))].append(r)
+    conflicts: list[dict] = []
+    for key, g in groups.items():
+        sig = {(x.get("split_hash"), str(x.get("config_id"))) for x in g}
+        if len(sig) == 1:
+            keep.append(g[0])
+        else:
+            conflicts.append(dict(model=key[0], dataset=key[1], train_ratio=key[2], seed=key[3],
+                                  sources=" | ".join(x["source"] for x in g)))
+    return keep, conflicts
+
+
 def collect_runs() -> list[dict]:
     rows: list[dict] = []
+    rows.extend(collect_active_layout())
 
     # BWGNN_{10,20,30,40}_percent train / {ds} / seed*
     for pct, ratio in [(10, 0.1), (20, 0.2), (30, 0.3), (40, 0.4)]:
@@ -278,6 +347,10 @@ def collect_runs() -> list[dict]:
                             if r:
                                 rows.append(r)
 
+    rows, conflicts = dedupe(rows)
+    FAILURES.extend(dict(model=c["model"], dataset=c["dataset"], seed=c["seed"],
+                         train_ratio=c["train_ratio"], state="incompatible_duplicate",
+                         detail="differing split/config", path=c["sources"]) for c in conflicts)
     return rows
 
 
@@ -293,7 +366,7 @@ def aggregate(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
             "model": model,
             "dataset": dataset,
             "train_ratio": ratio,
-            "n_seeds": len(g),
+            "n_seeds": int(g["seed"].nunique()) if g["seed"].notna().any() else len(g),
         }
         for m in METRICS:
             vals = g[m].dropna().astype(float)
@@ -318,7 +391,7 @@ def aggregate(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
                 "model": model,
                 "dataset": dataset,
                 "train_ratio": ratio,
-                "n_seeds": len(g),
+                "n_seeds": int(g["seed"].nunique()) if g["seed"].notna().any() else len(g),
                 "per_epoch_sec_mean": float(pe.mean()) if len(pe) else np.nan,
                 "per_epoch_sec_std": float(pe.std(ddof=1)) if len(pe) > 1 else (0.0 if len(pe) else np.nan),
                 "train_time_sec_mean": float(tt.mean()) if len(tt) else np.nan,
@@ -348,8 +421,8 @@ def build_markdown_tables(metrics_agg: pd.DataFrame) -> dict[float, str]:
         h1 = ["Model"]
         h2 = [""]
         for ds in DATASETS:
-            h1.extend([ds, "", "", ""])
-            h2.extend(["G-Mean", "AUROC", "AUPRC", "F1-Macro"])
+            h1.extend([ds] + [""] * (len(METRICS) - 1))
+            h2.extend(METRIC_HEADERS)
         lines.append("| " + " | ".join(h1) + " |")
         lines.append("| " + " | ".join(["---"] * len(h1)) + " |")
         lines.append("| " + " | ".join(h2) + " |")
@@ -360,7 +433,7 @@ def build_markdown_tables(metrics_agg: pd.DataFrame) -> dict[float, str]:
             for ds in DATASETS:
                 row = msub[msub["dataset"] == ds]
                 if row.empty:
-                    cells.extend(["—"] * 4)
+                    cells.extend(["—"] * len(METRICS))
                 else:
                     r = row.iloc[0]
                     for m in METRICS:
@@ -433,6 +506,8 @@ def main():
     df = df[df["dataset"].isin(DATASETS)]
     df = df[df["train_ratio"].isin(RATIOS)]
     df.to_csv(OUT / "runs_raw.csv", index=False)
+    pd.DataFrame(FAILURES, columns=["model", "dataset", "seed", "train_ratio", "state", "detail", "path"]) \
+        .to_csv(OUT / "failures.csv", index=False)      # OOT / OOM / interrupted / duplicate conflicts
 
     metrics_agg, runtime_agg = aggregate(df)
     metrics_agg.to_csv(OUT / "metrics_agg.csv", index=False)
@@ -469,7 +544,7 @@ def main():
     with open(OUT / "summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
-    print(f"Collected {len(df)} runs -> {OUT}")
+    print(f"Collected {len(df)} runs -> {OUT}; {len(FAILURES)} failed/excluded runs listed in failures.csv")
     print("Models:", summary["models"])
     print("Coverage:", summary["coverage"])
 
