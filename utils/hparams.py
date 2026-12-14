@@ -194,7 +194,9 @@ _TOL = 1e-9
 # Per-model implementation version. Bump an entry whenever a change alters what a given
 # hyperparameter setting trains (model code, loss, sampling, preprocessing, split protocol);
 # every tuned record made under the older version is then rejected. Absent models are 1.
-IMPL_VERSION = {}
+IMPL_VERSION = {
+    'GraphConsis': 2,   # 2: identity activation on the last layer (was ReLU)
+}
 
 # Selection modes (environment variable HPARAM_MODE):
 #   final       (default) a valid tuned record is mandatory for every non-paper pair

@@ -77,6 +77,9 @@ def parse_args():
                              'cross-entropy (not used in the benchmark).')
     parser.add_argument('--context_dim', type=int, default=None,
                         help='Context-embedding size (Eq. 2); 0 disables it.')
+    parser.add_argument('--final_activation', type=str, default='identity', choices=['identity', 'relu'],
+                        help='Last-layer activation. identity follows the released code; relu is '
+                             'the earlier port, for diagnostics only.')
     parser.add_argument('--gpu', type=str, default='0')
     parser.add_argument('--seed', type=int, default=123)
     parser.add_argument('--samples_1', type=int, default=None)
@@ -134,6 +137,7 @@ def train(args=None):
         dropout=args.dropout,
         sigmoid_loss=args.sigmoid,
         eval_seed=args.seed,
+        final_activation=getattr(args, 'final_activation', 'identity'),
     ).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
     early_stop = int(getattr(args, 'early_stop', 0) or 0)

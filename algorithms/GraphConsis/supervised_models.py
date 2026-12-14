@@ -1,6 +1,9 @@
 '''GraphConsis (Liu et al., SIGIR 2020), Sec. 3, in plain PyTorch.
 
-Each layer l (Eq. 1): ``h_v^(l) = ReLU(W_l [h_v^(l-1) || AGG^(l)(v)])``.
+Each layer l (Eq. 1): ``h_v^(l) = act_l(W_l [h_v^(l-1) || AGG^(l)(v)])`` with ``act_1 = ReLU``
+and, as in the authors' released code (DGFraud ``GraphConsis/models.py``), an identity
+``act_2``, so the L2-normalised embedding given to the classifier can have either sign.
+``final_activation='relu'`` reproduces the earlier port for comparison only.
 
 - Context embedding (Eq. 2): the first-layer input of node v is ``x_v || c_v`` with a trainable
   ``c_v``.
@@ -113,8 +116,11 @@ def sample_neighbors(graph, nodes, score_of, n_samples, threshold, generator=Non
 
 
 class GraphConsisLayer(nn.Module):
-    def __init__(self, in_dim, out_dim, num_relations, negative_slope=0.2):
+    def __init__(self, in_dim, out_dim, num_relations, negative_slope=0.2, activation='relu'):
         super().__init__()
+        if activation not in ('relu', 'identity'):
+            raise ValueError('activation must be relu or identity, got {!r}'.format(activation))
+        self.activation = activation
         self.rel_vec = nn.Parameter(torch.empty(num_relations, in_dim))   # t_r
         self.att = nn.Linear(2 * in_dim, 1, bias=False)                     # a
         self.lin = nn.Linear(2 * in_dim, out_dim)                          # W_l
@@ -130,13 +136,14 @@ class GraphConsisLayer(nn.Module):
             score = self.leaky(self.att(torch.cat([h_nb, self.rel_vec[rel]], 1)).squeeze(-1))
             alpha = _segment_softmax(score, centre_pos, m)
             agg = agg.index_add(0, centre_pos, alpha.unsqueeze(1) * h_nb)
-        return F.relu(self.lin(torch.cat([h_centre, agg], 1)))
+        out = self.lin(torch.cat([h_centre, agg], 1))
+        return F.relu(out) if self.activation == 'relu' else out
 
 
 class SupervisedGraphconsis(nn.Module):
     def __init__(self, in_channels, dims, num_classes, num_relations, num_nodes,
                  context_dim=0, samples=(10, 5), threshold=0.1, dropout=0.0,
-                 sigmoid_loss=False, eval_seed=0):
+                 sigmoid_loss=False, eval_seed=0, final_activation='identity'):
         super().__init__()
         assert len(dims) == len(samples) == 2, 'GraphConsis uses two layers (paper Sec. 4.1.3)'
         self.dropout = dropout
@@ -150,7 +157,8 @@ class SupervisedGraphconsis(nn.Module):
             nn.init.xavier_uniform_(self.context_emb)
         in_dims = [in_channels + context_dim, dims[0]]
         self.layers = nn.ModuleList(
-            GraphConsisLayer(i, o, num_relations) for i, o in zip(in_dims, dims))
+            GraphConsisLayer(i, o, num_relations, activation=act)
+            for i, o, act in zip(in_dims, dims, ('relu', final_activation)))
         self.classifier = nn.Linear(dims[-1], num_classes)
         self._h1_scores = None
 

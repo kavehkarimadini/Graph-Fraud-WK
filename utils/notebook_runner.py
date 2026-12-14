@@ -395,6 +395,7 @@ def _graphconsis_defaults(dataset, root):
         sigmoid=False,
         context_dim=paper['context_dim'],
         consis_threshold=paper['consis_threshold'],
+        final_activation='identity',
         gpu='0',
         seed=123,
         samples_1=paper['samples_1'],
